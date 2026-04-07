@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required
 from extensions import db, bcrypt
 from models.user import User
+from models.account import Account 
 from sqlalchemy import or_
 
 users_bp = Blueprint("users", __name__)
@@ -10,6 +11,23 @@ users_bp = Blueprint("users", __name__)
 @users_bp.route("/users", methods=["GET"])
 @jwt_required()
 def get_users():
+    account_id = request.args.get('account_id')
+    
+    if account_id:
+        account = Account.query.get(account_id)
+        if account and account.user_id:
+            user = User.query.get(account.user_id)
+            return jsonify([{
+        "id":         user.id,
+        "fullname":   user.fullname,
+        "username":   user.username,
+        "email":      user.email,
+        "role":       user.role,
+        "phone":      user.phone,
+        "is_active":  True,
+        "created_at": str(user.created_at),
+    }]) if user else jsonify([])
+        return jsonify([])
     users = User.query.order_by(User.fullname).all()
     return jsonify([{
         "id":         u.id,

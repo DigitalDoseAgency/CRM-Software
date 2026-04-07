@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap');
+
+:root {
+  --red: #8b2e21;
+  --red-dark: #6e241a;
+  --red-light: #fdf2f1; /* Refined for better contrast */
+  --red-border: #f1d5d2;
+  --blue: #2563eb; /* Modernized blue */
+  --blue-light: #eff6ff;
+  --blue-border: #3b82f6;
+  --white: #ffffff;
+  --bg: #f8fafc; /* Lighter, cleaner background */
+  --card-bg: #ffffff;
+  --border: #e2e8f0;
+  --border-input: #cbd5e1;
+  --text: #0f172a; /* Darker for better readability */
+  --text-muted: #64748b;
+  --text-soft: #94a3b8;
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Bricolage Grotesque', sans-serif;
+}
+
+/* ══════════════════════════════════════════
+   REFINED MODAL SYSTEM
+══════════════════════════════════════════ */
+.nc-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5); /* Darker overlay */
+  backdrop-filter: blur(4px); /* Modern blur effect */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+.nc-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--blue); /* Accent top border instead of full blue */
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 680px;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ══════════════════════════════════════════
+   INPUTS & SELECTS
+══════════════════════════════════════════ */
+.nc-input, .nc-select {
+  background: var(--white);
+  border: 1px solid var(--border-input);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+
+.nc-input:hover, .nc-select:hover {
+  border-color: var(--text-soft);
+}
+
+.nc-input:focus, .nc-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-light);
+  outline: none;
+}
+
+/* Fix for the X button in Account selection */
+.nc-account-wrap .nc-clear-btn {
+  position: absolute;
+  right: 32px; /* Positioned before the chevron */
+  background: var(--bg);
+  color: var(--text-muted);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+  pointer-events: auto; /* Make it clickable */
+  transition: var(--transition);
+}
+
+.nc-account-wrap .nc-clear-btn:hover {
+  background: var(--red-light);
+  color: var(--red);
+}
+
+/* ══════════════════════════════════════════
+   THE EDITOR (Gmail-style)
+══════════════════════════════════════════ */
+.nc-editor-wrap {
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+
+.nc-editor-wrap:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-light);
+}
+
+.nc-editor-toolbar {
+  background: #fcfdfe;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ══════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════ */
+.nc-save-btn {
+  background: var(--red);
+  padding: 10px 24px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.nc-save-btn:active {
+  transform: scale(0.98);
+}
+
+.nc-cancel-btn {
+  font-weight: 500;
+  border: 1px solid var(--border);
+}
+
+.nc-cancel-btn:hover {
+  background: var(--bg);
+}
+
+/* ══════════════════════════════════════════
+   TABLE & BADGES
+══════════════════════════════════════════ */
+.badge {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.badge-new { background: #dcfce7; color: #166534; }
+.badge-pending { background: #fef9c3; color: #854d0e; }
+.badge-urgent { background: #fee2e2; color: #991b1b; }
+
+/* ══════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════ */
+.cd-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cd-card:hover {
+  box-shadow: var(--shadow-md);
+}

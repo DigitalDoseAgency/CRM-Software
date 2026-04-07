@@ -1,7 +1,8 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const MyCases = ({ cases }) => {
-
+const navigate = useNavigate();
   return (
     <div className="cases-card">
 
@@ -55,7 +56,11 @@ const MyCases = ({ cases }) => {
 
       </div>
 
-      <div className="cases-footer">
+      <div 
+        className="cases-footer" 
+        onClick={() => navigate('/cases')} 
+        style={{ cursor: 'pointer' }} // Quick inline style so it feels clickable!
+      >
         Show more ▶
       </div>
 

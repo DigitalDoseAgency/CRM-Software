@@ -31,6 +31,8 @@ import CreateMeeting  from "./components/meetings/CreateMeeting";
 import Tasks      from "./pages/Tasks";
 import TaskDetail  from "./components/tasks/TaskDetail";
 import CreateTask  from "./components/tasks/CreateTask";
+import Cases from "./pages/Cases";
+import CaseDetail from "./components/cases/CaseDetail";
 
 import "./styles/dashboard.css";
 
@@ -80,6 +82,11 @@ function App() {
 <Route path="/tasks"         element={<Tasks />} />
 <Route path="/tasks/create"  element={<CreateTask />} />
 <Route path="/tasks/:id"     element={<TaskDetail />} />
+
+<Route path="/cases"         element={<Cases />} />
+<Route path="/cases/:id"     element={<CaseDetail />} />
+
+
           </Route>
         </Route>
 
