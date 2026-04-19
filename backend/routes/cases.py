@@ -40,7 +40,7 @@ def create_case():
         status         = data.get("status", "New"),
         priority       = data.get("priority", "Normal"),
         contact        = data.get("contact", "").strip(),
-        account_id   = to_int(data.get("account_id", "").strip()), 
+        account_id   = to_int(data.get("account_id", "")), 
         description    = data.get("description", "").strip(),
     )
 

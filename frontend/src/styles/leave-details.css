@@ -1,0 +1,43 @@
+.ld-overlay {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+
+.ld-modal {
+  background: #fff; border-radius: 12px; width: 100%; max-width: 420px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1); overflow: hidden; animation: fadeSlideUp 0.2s ease both;
+}
+
+.ld-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid #e2e8f0;
+}
+.ld-header h3 { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
+.ld-close-btn { background: none; border: none; color: #64748b; cursor: pointer; }
+.ld-close-btn:hover { color: #0f172a; }
+
+.ld-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+/* View Mode Details */
+.ld-info-row { display: flex; justify-content: space-between; font-size: 14px; }
+.ld-label { color: #64748b; font-weight: 500; }
+.ld-value { color: #0f172a; font-weight: 600; }
+
+.ld-status-badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.ld-status-badge.approved { background: #dcfce7; color: #16a34a; }
+.ld-status-badge.pending { background: #fef9c3; color: #ca8a04; }
+.ld-status-badge.rejected { background: #fee2e2; color: #dc2626; }
+
+/* Edit Form Details */
+.ld-form-group { display: flex; flex-direction: column; gap: 8px; }
+.ld-form-group label { font-size: 13px; font-weight: 600; color: #475569; }
+.ld-input { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none; }
+.ld-input:focus { border-color: #4285f4; }
+
+.ld-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.ld-btn { padding: 10px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.ld-btn.outline { background: #fff; border: 1px solid #cbd5e1; color: #475569; }
+.ld-btn.outline:hover { background: #f8fafc; }
+.ld-btn.primary { background: #4285f4; border: none; color: #fff; }
+.ld-btn.primary:hover { background: #3b76d9; }

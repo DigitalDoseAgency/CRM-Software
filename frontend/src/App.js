@@ -33,7 +33,10 @@ import TaskDetail  from "./components/tasks/TaskDetail";
 import CreateTask  from "./components/tasks/CreateTask";
 import Cases from "./pages/Cases";
 import CaseDetail from "./components/cases/CaseDetail";
-
+import EmployeesPage from "./pages/Employees";
+import LeavesPage from "./pages/Leaves";
+import AttendancePage from "./pages/Attendance";
+import HolidayPage from "./pages/Holidays";
 import "./styles/dashboard.css";
 
 function App() {
@@ -85,6 +88,12 @@ function App() {
 
 <Route path="/cases"         element={<Cases />} />
 <Route path="/cases/:id"     element={<CaseDetail />} />
+
+<Route path="/hr/employees" element={<EmployeesPage />} />
+<Route path="/hr/leaves" element={<LeavesPage />} />
+<Route path="/hr/attendance" element={<AttendancePage />} />
+<Route path="/hr/holiday" element={<HolidayPage/>} />
+
 
 
           </Route>

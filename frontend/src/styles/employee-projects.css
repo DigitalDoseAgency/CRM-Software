@@ -1,0 +1,105 @@
+/* ============================================
+   4. PROJECTS TAB SPECIFIC STYLES
+============================================ */
+.proj-tab-container {
+  animation: fadeIn 0.3s ease both;
+}
+
+.proj-toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Stacked Avatars */
+.proj-avatar-stack {
+  display: flex;
+  align-items: center;
+}
+.proj-avatar-stack img,
+.proj-avatar-more {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  margin-left: -10px; /* Forces the overlap */
+  object-fit: cover;
+}
+.proj-avatar-stack img:first-child {
+  margin-left: 0;
+}
+.proj-avatar-more {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* Progress Bar */
+.proj-progress-bar {
+  width: 100%;
+  max-width: 140px;
+  height: 16px;
+  background: #f1f5f9;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.proj-progress-fill {
+  height: 100%;
+  background: #4ade80; /* Brighter green from your theme */
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.3s ease;
+}
+
+/* Colored Status Dropdown */
+.proj-status-dropdown { position: relative; width: 100%; max-width: 140px; }
+.proj-status-trigger { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; transition: all var(--transition); }
+.proj-status-trigger:hover { border-color: #cbd5e1; background: var(--white); }
+.proj-status-label { display: flex; align-items: center; gap: 8px; }
+.proj-status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.proj-status-menu { position: absolute; top: 100%; left: 0; width: max-content; min-width: 100%; margin-top: 4px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); z-index: 9999; padding: 6px 0; animation: fadeSlideUp 0.2s ease both; }
+.proj-status-option { padding: 8px 14px; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background var(--transition); text-transform: capitalize; }
+.proj-status-option:hover { background: var(--bg); }
+.proj-status-option.selected { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+
+/* Pagination Footer */
+.proj-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+  font-size: 13.5px;
+  color: var(--text);
+  font-weight: 500;
+}
+.proj-page-info { display: flex; align-items: center; }
+.proj-page-controls { display: flex; align-items: center; gap: 6px; }
+.proj-page-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.proj-page-btn:hover:not(.disabled):not(.active) { background: var(--bg); }
+.proj-page-btn.disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.7; }
+/* Use your theme's red for the active page button */
+.proj-page-btn.active { background: var(--red); color: var(--white); border-color: var(--red); font-weight: 700; }

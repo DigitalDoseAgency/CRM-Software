@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
-  Users, UserCheck, TrendingUp, DollarSign,
+  Home,Users, UserCheck, TrendingUp, DollarSign,
   Megaphone, ListChecks, Mail, CalendarDays, Video,
   PhoneCall, CheckSquare2, LifeBuoy, BookMarked,
   MoreHorizontal, BarChart3, FolderKanban, ClipboardList,
   Building2, Zap, FileText, ShoppingBag, ChevronRight,
-  PanelLeftClose, PanelLeftOpen, Settings,
+  PanelLeftClose, PanelLeftOpen, Settings,Briefcase
 } from "lucide-react";
-
+const homeItems = [
+  { label: "Home", path: "/dashboard", icon: Home, color: "#6366f1", bg: "#eef2ff" }
+];
 const crmItems = [
   { label: "Accounts",      path: "/accounts",      icon: Building2,  color: "#3b82f6", bg: "#eff6ff" },
   { label: "Contacts",      path: "/contacts",      icon: UserCheck,  color: "#8b5cf6", bg: "#f5f3ff" },
@@ -26,6 +28,20 @@ const activityItems = [
 
 const supportItems = [
   { label: "Cases",          path: "/cases",          icon: LifeBuoy,   color: "#ef4444", bg: "#fef2f2" },
+  {label: "HR", icon: Briefcase, color: "#ef4444", bg: "#fef2f2", 
+    children: [
+      { label: "Employees",    path: "/hr/employees",    icon: Users },
+      { label: "Leaves",       path: "/hr/leaves",       icon: Users },
+      { label: "Shift Roster", path: "/hr/shift-roster", icon: Users },
+      { label: "Attendance",   path: "/hr/attendance",   icon: Users },
+      { label: "Holiday",      path: "/hr/holiday",      icon: Users },
+      { label: "Designation",  path: "/hr/designation",  icon: Users },
+      { label: "Appreciation", path: "/hr/appreciation", icon: Users },
+      { label: "Performance", path: "/hr/performance", icon: Users },
+      { label: "Payroll", path: "/hr/payroll", icon: Users },
+      { label: "Recruits", path: "/hr/recruits", icon: Users },
+    ],
+  },
   { label: "Knowledge Base", path: "/knowledge-base", icon: BookMarked, color: "#84cc16", bg: "#f7fee7" },
 ];
 
@@ -362,7 +378,7 @@ const css = `
   .more-chv.open { transform: rotate(90deg); }
 
   .more-sub { max-height: 0; overflow: hidden; transition: max-height .22s cubic-bezier(.4,0,.2,1); }
-  .more-sub.open { max-height: 200px; }
+  .more-sub.open { max-height: 400px; }
 
   .more-sub-item {
     display: flex; align-items: center; gap: 9px;
@@ -374,6 +390,7 @@ const css = `
     transition: background .14s, color .14s; white-space: nowrap;
   }
   .more-sub-item:hover { background: #f6f8ff; color: var(--txt-1); }
+  .col .more-sub, .col .more-chv { opacity: 0; pointer-events: none; }
 `;
 
 /* ─── MORE PANEL ─────────────────────────────────────────── */
@@ -459,27 +476,56 @@ const MorePanel = ({ onClose, collapsed }) => {
 };
 
 /* ─── SECTION ─────────────────────────────────────────────── */
-const Section = ({ title, items }) => (
-  <div>
-    {title && <p className="sb-sec-lbl">{title}</p>}
-    {items.map((item) => (
-      <div className="sb-row" key={item.label}>
-        <NavLink
-          to={item.path || "#"}
-          className={({ isActive }) =>
-            "sb-a" + (isActive && item.path !== "#" ? " act" : "")
-          }
-        >
-          <div className="sb-icon-box">
-            <item.icon size={15} style={{ color: item.color }} />
-          </div>
-          <span className="sb-lbl">{item.label}</span>
-        </NavLink>
-        <div className="sb-tip">{item.label}</div>
-      </div>
-    ))}
-  </div>
-);
+const Section = ({ title, items }) => {
+  const [openItem, setOpenItem] = useState(null); 
+   return (
+    <div>
+      {title && <p className="sb-sec-lbl">{title}</p>}
+      {items.map((item) => (
+        <div className="sb-row" key={item.label}>
+          
+          <NavLink
+            to={item.path || "#"}
+            // 2. ADDED: Prevent navigation and toggle dropdown if it has children
+            onClick={(e) => {
+              if (item.children) {
+                e.preventDefault(); 
+                setOpenItem(openItem === item.label ? null : item.label);
+              }
+            }}
+            className={({ isActive }) =>
+              "sb-a" + (isActive && item.path !== "#" && !item.children ? " act" : "")
+            }
+          >
+            <div className="sb-icon-box">
+              <item.icon size={15} style={{ color: item.color }} />
+            </div>
+            <span className="sb-lbl">{item.label}</span>
+            
+            {/* 3. ADDED: The Chevron arrow (reusing your existing class) */}
+            {item.children && (
+              <ChevronRight size={14} className={"more-chv" + (openItem === item.label ? " open" : "")} />
+            )}
+          </NavLink>
+
+          {/* 4. ADDED: The actual dropdown list (reusing your existing 'more-sub' class) */}
+          {item.children && (
+            <div className={"more-sub" + (openItem === item.label ? " open" : "")}>
+              {item.children.map((child) => (
+                <NavLink key={child.label} to={child.path} className="more-sub-item" style={{ textDecoration: "none" }}>
+                  <child.icon size={12} style={{ color: "#9ba8c4" }} />
+                  {child.label}
+                </NavLink>
+              ))}
+            </div>
+          )}
+
+          <div className="sb-tip">{item.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 /* ─── SIDEBAR ─────────────────────────────────────────────── */
 const Sidebar = () => {
@@ -535,6 +581,8 @@ const Sidebar = () => {
         </div>
 
         {/* NAV */}
+        <Section items={homeItems} />
+          <div className="sb-hr" />
         <nav className="sb-nav">
           <Section title="CRM"        items={crmItems}      />
           <div className="sb-hr" />

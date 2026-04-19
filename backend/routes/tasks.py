@@ -93,3 +93,15 @@ def delete_task(task_id):
     db.session.delete(task)
     db.session.commit()
     return jsonify({"message": "Task deleted"}), 200
+
+@tasks_bp.route("/tasks/employee", methods=["POST"])
+@jwt_required()
+def get_employee_tasks():
+    data = request.get_json()
+    target_id = data.get("employee_id")
+
+    # Fetch all tasks assigned to this user
+    # (Assuming user_id is the person who owns the task)
+    tasks = Task.query.filter_by(user_id=target_id).all()
+    
+    return jsonify([task.to_dict() for task in tasks]), 200
