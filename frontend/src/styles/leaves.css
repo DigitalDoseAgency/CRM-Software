@@ -1,0 +1,577 @@
+/* ============================================
+   1. GLOBAL PAGE & HEADER
+============================================ */
+.leave-page {
+  padding: 0px 32px 24px 32px;
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: var(--font-body);
+  animation: fadeIn 0.3s ease both;
+  display: flex;
+  flex-direction: column;
+}
+
+.leave-header {
+  margin-bottom: 24px;
+}
+
+.leave-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.leave-breadcrumb {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+
+/* ============================================
+   2. TOOLBAR & Z-INDEX FIXES
+============================================ */
+.emp-toolbar {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+  animation: fadeSlideUp 0.4s ease both;
+  position: relative;
+  z-index: 50; /* Keeps toolbar dropdowns above the table */
+}
+
+.emp-tb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.emp-tb-row:nth-child(1) {
+  z-index: 51; /* Keeps Date dropdown above the bottom toolbar row */
+}
+
+.emp-tb-left, .emp-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.emp-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.emp-search-wrap svg {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+}
+.emp-search-wrap .emp-input {
+  padding-left: 36px;
+}
+
+.emp-input {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  outline: none;
+  transition: all var(--transition);
+}
+.emp-input:focus {
+  border-color: var(--red);
+}
+
+.emp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.emp-btn:hover { background: #f8fafc; }
+
+/* Restoring your custom Red Theme! */
+.emp-btn.primary {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.emp-btn.primary:hover {
+  background: var(--red-dark);
+  transform: translateY(-1px);
+}
+
+
+/* ============================================
+   3. DATE RANGE DROPDOWN
+============================================ */
+.date-range-container { position: relative; font-family: var(--font-body); }
+.date-range-trigger { cursor: pointer; padding: 6px 0; user-select: none; }
+.date-range-trigger .placeholder-text { color: #cbd5e1; font-weight: 500; }
+.date-range-trigger .active-text { color: var(--text); font-weight: 600; }
+
+.date-range-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -20px;
+  width: 220px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  z-index: 9999;
+  padding: 8px 0;
+  animation: fadeSlideUp 0.15s ease both;
+}
+
+.date-range-menu::before {
+  content: ''; position: absolute; top: -7px; left: 24px;
+  border-width: 0 7px 7px 7px; border-style: solid; border-color: transparent transparent var(--border) transparent;
+}
+.date-range-menu::after {
+  content: ''; position: absolute; top: -5px; left: 25px;
+  border-width: 0 6px 6px 6px; border-style: solid; border-color: transparent transparent var(--white) transparent;
+}
+
+.date-range-item {
+  padding: 10px 20px; font-size: 13.5px; font-weight: 500; color: var(--text);
+  cursor: pointer; transition: background 0.1s ease;
+}
+.date-range-item:hover, .date-range-item.selected {
+  background: #64748b; color: #ffffff;
+}
+
+/* ============================================
+   4. VIEW TOGGLES (List/Calendar/User)
+============================================ */
+.view-toggles {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.view-toggle-btn {
+  background: var(--white); border: none; padding: 8px 14px;
+  cursor: pointer; color: var(--text-muted); border-right: 1px solid var(--border);
+  transition: all var(--transition);
+}
+.view-toggle-btn:last-child { border-right: none; }
+.view-toggle-btn:hover { background: #f8fafc; }
+.view-toggle-btn.active { background: #0f172a; color: #ffffff; }
+
+
+/* ============================================
+   5. TABLE LAYOUT (CLIPPING FIX APPLIED HERE!)
+============================================ */
+.leave-table-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  
+  /*  THE FIX: Removed overflow: hidden so dropdowns can break out! */
+  overflow: visible; 
+  box-shadow: var(--shadow);
+}
+
+.table-responsive-wrap {
+  width: 100%;
+  
+  /*  THE FIX: Ensures vertical overflow is allowed so the bottom row dropdown isn't cut off */
+  overflow: visible; 
+}
+
+.leave-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.leave-table th {
+  padding: 16px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  border-bottom: 1.5px solid var(--border);
+  background: var(--white);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.leave-table td {
+  padding: 14px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+/* Ensure the top corners of the table respect the card's border radius */
+.leave-table th:first-child { border-top-left-radius: 10px; }
+.leave-table th:last-child { border-top-right-radius: 10px; }
+
+
+/* ============================================
+   6. TABLE CELLS (Avatars, Status, Badges)
+============================================ */
+.leave-emp-cell { display: flex; align-items: center; gap: 12px; }
+.leave-avatar-fallback {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #e2e8f0; color: #334155; font-weight: 600; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.leave-emp-name { font-weight: 600; color: #1e293b; }
+.leave-emp-role { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+.leave-status-indicator { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; color: #1e293b; }
+.leave-status-indicator .dot { width: 8px; height: 8px; border-radius: 50%; }
+.leave-status-indicator.pending .dot { background: #eab308; }
+.leave-status-indicator.rejected .dot { background: #ef4444; }
+.leave-status-indicator.approved .dot { background: #22c55e; }
+
+.leave-badge { padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; display: inline-block; }
+.leave-badge.type-badge { background: #16a34a; color: #fff; }
+.leave-badge.paid-badge { background: #4ade80; color: #064e3b; }
+.leave-badge.unpaid-badge { background: #f87171; color: #7f1d1d; }
+
+
+/* ============================================
+   7. ACTION MENU (CLIPPING FIX APPLIED HERE!)
+============================================ */
+.leave-action-btn {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px;
+  color: #64748b;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.leave-action-btn:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.leave-action-menu {
+  position: absolute;
+  top: 100%;
+  right: 0; /*  THE FIX: Drops straight down from the right edge, preventing horizontal cutoff */
+  margin-top: 8px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  z-index: 9999; /*  THE FIX: Forces it to float above everything else on the page */
+  min-width: 150px;
+  padding: 6px 0;
+  animation: fadeSlideUp 0.2s ease both;
+}
+
+.la-item {
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.2s;
+}
+.la-item:hover { background: #f8fafc; color: #0f172a; }
+.la-item svg { color: #64748b; }
+.la-item.approve:hover, .la-item.approve:hover svg { color: #16a34a; }
+.la-item.reject:hover, .la-item.reject:hover svg { color: #ef4444; }
+.la-item.delete:hover { background: #fef2f2; color: #ef4444; }
+.la-item.delete:hover svg { color: #ef4444; }
+/* ============================================
+   NEW LEAVE FORM STYLES (MATCHING SCREENSHOT)
+============================================ */
+
+/* Make the modal wider to fit the 3-column grid */
+.wide-modal {
+  max-width: 800px !important;
+}
+
+.ld-section-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: #334155;
+  margin: 0 0 24px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Grids */
+.ld-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.ld-grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
+
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.text-red { color: #ef4444; }
+.help-icon { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; background: #94a3b8; color: #fff; font-size: 10px; border-radius: 50%; margin-left: 4px; cursor: pointer; }
+
+/* Custom Form Elements */
+.ld-form-group label {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+/* Select + Append Button (Leave Type) */
+.ld-input-with-btn {
+  display: flex;
+}
+.ld-input-with-btn select {
+  border-right: none;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.ld-btn-append {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: none;
+  padding: 0 16px;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  color: #475569;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Radio Buttons */
+.ld-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 40px; /* Aligns with standard inputs */
+}
+.ld-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #1e293b;
+  cursor: pointer;
+  margin: 0 !important; /* Overrides default label margin */
+}
+
+/* Custom Dropdown (Member Select) */
+.ld-custom-select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #1e293b;
+}
+.ld-custom-select .caret { font-size: 10px; color: #94a3b8; }
+
+.ld-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+  z-index: 100;
+}
+
+.ld-dropdown-search {
+  padding: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.ld-dropdown-search input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #a30808;
+  border-radius: 4px;
+  outline: none;
+}
+
+.ld-dropdown-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.ld-dropdown-item {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #1e293b;
+  cursor: pointer;
+}
+.ld-dropdown-item:hover { background: #f1f5f9; }
+.ld-dropdown-item.default { background: #a30808; color: #fff; } /* The blue "--" default state */
+.ld-dropdown-item.default:hover { background: #a30808; }
+
+.avatar-circle {
+  width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; color: #475569;
+}
+.badge-you {
+  background: #64748b; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 12px; margin-left: auto;
+}
+
+/* File Dropzone */
+.ld-file-dropzone {
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 32px;
+  text-align: center;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 500;
+  background: #fafafa;
+  cursor: pointer;
+}
+.ld-file-dropzone:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* ============================================
+   8. USER VIEW (MY LEAVES QUOTA)
+============================================ */
+.user-view-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeSlideUp 0.3s ease both;
+}
+
+.user-cards-top {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.uv-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+/* Profile Card */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 380px;
+}
+.uv-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 8px; /* Slightly square like the image */
+  background: #1e293b; /* Dark slate background to pop against white */
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.uv-info h3 { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+.uv-info p { font-size: 14px; font-weight: 500; color: #64748b; margin-bottom: 8px; }
+.uv-info small { font-size: 12.5px; color: #94a3b8; }
+
+/* Stat Card */
+.stat-card {
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+.stat-card h4 { font-size: 15px; font-weight: 600; color: #334155; margin-bottom: 12px; }
+
+/*  Uses your custom Red theme instead of the blue from the image! */
+.stat-card .stat-num { font-size: 28px; font-weight: 800; color: var(--red); }
+.stat-card .stat-icon { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); color: #cbd5e1; }
+
+/* Quota Section & Table */
+.uv-quota-section {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+.uv-quota-section h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 20px;
+}
+
+.uv-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+.uv-table th {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.uv-table td {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+  padding: 16px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.uv-table tr:last-child td { border-bottom: none; }
+
+/* Align the first column to the left */
+.uv-table th:first-child { text-align: left; }
+.uv-table td.type-cell {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Colored Dots */
+.uv-table .dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-green { background: #22c55e; }
+.dot-red { background: #ef4444; }
+.dot-purple { background: #a855f7; }

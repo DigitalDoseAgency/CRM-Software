@@ -1,0 +1,107 @@
+/* ============================================
+   LEAVES HISTORY STYLING FIX
+============================================ */
+
+/* 1. Snap filters into a horizontal row */
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;       /* Allows wrapping on smaller screens */
+  gap: 20px;             /* Space between dropdowns */
+  align-items: flex-end; /* Aligns the bottom of the select boxes */
+  margin-bottom: 24px;
+}
+
+/* 2. Style the individual filter labels and dropdowns */
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-group label {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.history-select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  min-width: 180px;      /* Prevents them from being too skinny */
+  background: #fff;
+  color: #1e293b;
+  font-size: 14px;
+  outline: none;
+}
+
+/* 3. Push Search bar to the right */
+.history-search-container {
+  flex-grow: 1;          /* Takes up the remaining empty space */
+  display: flex;
+  justify-content: flex-end;
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 250px;
+}
+
+.search-input-wrapper input {
+  width: 100%;
+  padding: 10px 12px 10px 35px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+/* 4. Fix the squashed Table! */
+.history-table-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;      /* Keeps borders neat */
+  margin-top: 16px;
+}
+
+.history-table-card table {
+  width: 100%;           /* Forces table to take full width */
+  border-collapse: collapse; /* Prevents double borders */
+}
+
+.history-table-card th {
+  background: #f8fafc;   /* Light grey background for header */
+  color: #64748b;
+  font-size: 13px;
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;   /* Stops header text from wrapping */
+}
+
+.history-table-card td {
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+  color: #334155;
+}
+
+/* 5. Style the New Leave Button */
+.new-leave-btn {
+  background: var(--red); /* Or #ef4444 */
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+.new-leave-btn:hover {
+  opacity: 0.9;
+}

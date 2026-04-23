@@ -1,0 +1,181 @@
+/* ============================================
+   EMPLOYEE DETAILS DASHBOARD
+============================================ */
+
+.emp-details-header { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px; 
+  animation: fadeSlideUp 0.3s ease both; 
+}
+
+.emp-dh-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-btn { 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 6px; 
+  padding: 8px 14px; 
+  background: var(--white); 
+  border: 1px solid var(--border); 
+  border-radius: var(--radius-sm); 
+  color: var(--text); 
+  font-family: var(--font-body);
+  font-weight: 600; 
+  font-size: 13px; 
+  cursor: pointer; 
+  transition: all var(--transition); 
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02); 
+}
+.back-btn:hover { background: var(--bg); }
+
+.emp-dh-title { 
+  font-family: var(--font-display); 
+  font-size: 22px; 
+  font-weight: 800; 
+  color: var(--text); 
+  letter-spacing: -0.5px; 
+}
+.emp-breadcrumb { 
+  font-family: var(--font-body); 
+  font-size: 13px; 
+  color: var(--text-muted); 
+  font-weight: 500; 
+  margin-left: 8px; 
+}
+
+/* Tabs */
+.emp-tabs { 
+  display: flex; 
+  gap: 24px; 
+  border-bottom: 1.5px solid var(--border); 
+  margin-bottom: 24px; 
+  animation: fadeSlideUp 0.3s 0.05s ease both; 
+}
+.emp-tab { 
+  padding: 12px 0; 
+  font-size: 13.5px; 
+  font-weight: 600; 
+  color: var(--text-muted); 
+  cursor: pointer; 
+  border-bottom: 2px solid transparent; 
+  transition: all var(--transition); 
+}
+.emp-tab:hover { color: var(--text); }
+.emp-tab.active { color: var(--red); border-bottom-color: var(--red); }
+
+/* Layout Grid */
+.emp-grid { 
+  display: grid; 
+  grid-template-columns: 350px 1fr; 
+  gap: 24px; 
+  animation: fadeSlideUp 0.3s 0.1s ease both; 
+}
+
+/* Cards */
+.emp-card { 
+  background: var(--card-bg); 
+  border: 1px solid var(--border); 
+  border-radius: var(--radius); 
+  padding: 24px; 
+  box-shadow: var(--shadow); 
+  margin-bottom: 24px; 
+}
+.emp-card h4 { 
+  font-family: var(--font-display); 
+  font-size: 16px; 
+  font-weight: 700; 
+  color: var(--text); 
+  margin-bottom: 20px; 
+  border-bottom: 1px solid var(--border); 
+  padding-bottom: 12px; 
+}
+
+/* Profile Card Specifics */
+.emp-profile-top { 
+  display: flex; 
+  gap: 16px; 
+  margin-bottom: 24px; 
+  border-bottom: 1.5px solid var(--border); 
+  padding-bottom: 24px; 
+}
+.emp-profile-top img { 
+  width: 80px; 
+  height: 80px; 
+  border-radius: var(--radius-sm); 
+  object-fit: cover; 
+  border: 1px solid var(--border); 
+}
+.emp-profile-info { 
+  display: flex; 
+  flex-direction: column; 
+  justify-content: center; 
+}
+.emp-profile-info h3 { 
+  font-family: var(--font-display); 
+  font-size: 20px; 
+  font-weight: 800; 
+  margin-bottom: 4px; 
+  color: var(--text); 
+}
+.emp-profile-info p { 
+  font-size: 13px; 
+  color: var(--text-muted); 
+  margin-bottom: 4px; 
+  font-weight: 500; 
+  text-transform: capitalize; 
+}
+
+/* Stats inside profile card */
+.emp-stats-row { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 16px; 
+  text-align: center; 
+}
+.emp-stat-box { 
+  background: var(--bg); 
+  padding: 16px; 
+  border-radius: var(--radius-sm); 
+  border: 1px solid var(--border); 
+}
+.emp-stat-box p { 
+  font-size: 12px; 
+  font-weight: 600; 
+  color: var(--text-muted); 
+  margin-bottom: 6px; 
+}
+.emp-stat-box h5 { 
+  font-family: var(--font-display); 
+  font-size: 20px; 
+  font-weight: 800; 
+  color: var(--text); 
+}
+
+/* Details List Rows */
+.emp-info-row { 
+  display: flex; 
+  margin-bottom: 16px; 
+  font-size: 13.5px; 
+}
+.emp-info-row:last-child { margin-bottom: 0; }
+.emp-info-label { 
+  width: 130px; 
+  font-weight: 600; 
+  color: var(--text-muted); 
+  flex-shrink: 0; 
+}
+.emp-info-val { 
+  font-weight: 600; 
+  color: var(--text); 
+  word-break: break-word; 
+}
+
+@media (max-width: 900px) {
+  .emp-grid { grid-template-columns: 1fr; }
+}

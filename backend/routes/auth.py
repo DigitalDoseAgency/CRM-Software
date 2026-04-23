@@ -3,7 +3,7 @@ from extensions import db, bcrypt
 from models.user import User
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from sqlalchemy import or_, func
-
+from .attendance import auto_mark_attendance
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -51,7 +51,12 @@ def login():
 
     if not user or not bcrypt.check_password_hash(user.password, password):
         return jsonify({"error": "Invalid credentials"}), 401
-
+    try:
+            auto_mark_attendance(user.id)
+    except Exception as e:
+        print(f"Failed to auto-mark attendance: {e}")
+        # We don't want to stop them from logging in if attendance fails
+        pass
     access_token = create_access_token(
         identity=user.id,
         additional_claims={"role": user.role}

@@ -15,9 +15,17 @@ from routes.teams import teams_bp
 from routes.calls import calls_bp
 from routes.calendar import calendar_bp
 from routes.meetings import meetings_bp
+<<<<<<< HEAD
 from routes.knowledge_base import kb_bp
 from routes.campaigns import campaigns_bp
 
+=======
+from routes.cases import cases_bp
+from routes.leaves import leaves_bp
+from routes.attendance import attendance_bp
+from routes.documents import documents_bp
+from routes.holidays import holiday_bp
+>>>>>>> 803553c9ed9bfd61082f6a31add8469b42e3db38
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -59,9 +67,22 @@ def create_app():
     app.register_blueprint(calls_bp,         url_prefix="/api")
     app.register_blueprint(calendar_bp,      url_prefix="/api")
     app.register_blueprint(meetings_bp,      url_prefix="/api")
+<<<<<<< HEAD
     app.register_blueprint(kb_bp,            url_prefix="/api")
     app.register_blueprint(campaigns_bp,     url_prefix="/api/campaigns")
     
+=======
+    app.register_blueprint(cases_bp, url_prefix="/api")
+    app.register_blueprint(leaves_bp, url_prefix="/api")
+    app.register_blueprint(attendance_bp, url_prefix="/api")
+    app.register_blueprint(documents_bp, url_prefix="/api")
+    app.register_blueprint(holiday_bp, url_prefix="/api")
+
+
+
+
+
+>>>>>>> 803553c9ed9bfd61082f6a31add8469b42e3db38
     @app.route("/")
     def home():
         return {"message": "Backend API is running successfully"}

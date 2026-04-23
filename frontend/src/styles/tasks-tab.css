@@ -1,0 +1,241 @@
+/* ============================================
+   TASKS TAB STYLING
+============================================ */
+
+/* ─── GENERAL WRAPPER ─── */
+.tasks-tab-wrap {
+  padding: 20px 0;
+  animation: fadeIn 0.3s ease-in-out;
+  font-family: inherit;
+}
+
+/* ─── TOOLBAR & FILTERS ─── */
+.tasks-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 16px 20px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.tasks-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tasks-select {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  font-size: 14px;
+  background-color: #f8fafc;
+  outline: none;
+  cursor: pointer;
+}
+
+.tasks-select:focus {
+  border-color: #3b82f6;
+}
+
+.tasks-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tasks-search-wrap .search-icon {
+  position: absolute;
+  left: 10px;
+  color: #94a3b8;
+}
+
+.tasks-search-wrap input {
+  padding: 8px 12px 8px 32px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  width: 250px;
+  outline: none;
+  color: #1e293b;
+  transition: border-color 0.2s;
+}
+
+.tasks-search-wrap input:focus {
+  border-color: #3b82f6;
+}
+
+/* ─── TABLE CONTAINER ─── */
+.mt-16 {
+  margin-top: 16px;
+}
+
+.tasks-table-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ─── CORE TABLE STYLES ─── */
+.tasks-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1100px;
+}
+
+.tasks-table th, 
+.tasks-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13.5px;
+  color: #475569;
+  vertical-align: middle;
+}
+
+.tasks-table th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Checkbox alignment */
+.tasks-table input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: #3b82f6;
+}
+
+/* ─── SPECIFIC CELL STYLES ─── */
+.task-code {
+  font-family: monospace;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.task-due-date {
+  color: #1e293b;
+  font-weight: 500;
+}
+
+/* Complex Task Title Cell */
+.task-title-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-title {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.task-project {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ─── PRIORITY BADGES ─── */
+.task-priority {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  width: max-content;
+}
+
+.priority-high {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.priority-medium {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.priority-low {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+/* ─── STATUS DROPDOWN MOCK ─── */
+.status-dropdown-mock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background-color: #f8fafc;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.status-dropdown-mock:hover {
+  background-color: #e2e8f0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-dot.completed { background-color: #22c55e; }
+.status-dot.in { background-color: #3b82f6; } /* In Progress */
+.status-dot.planned { background-color: #cbd5e1; }
+.status-dot.delayed { background-color: #ef4444; }
+
+/* ─── AVATAR FALLBACK ─── */
+.dropdown-avatar.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e2e8f0;
+  color: #475569;
+  font-weight: 600;
+  border-radius: 50%;
+}
+
+/* ─── ACTION BUTTON ─── */
+.action-dots-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-dots-btn:hover {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+
+/* Subtle fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
