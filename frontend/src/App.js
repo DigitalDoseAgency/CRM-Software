@@ -31,6 +31,9 @@ import CreateMeeting  from "./components/meetings/CreateMeeting";
 import Tasks      from "./pages/Tasks";
 import TaskDetail  from "./components/tasks/TaskDetail";
 import CreateTask  from "./components/tasks/CreateTask";
+import KnowledgeBase from "./pages/KnowledgeBase";
+import NewArticle from "./components/knowledgebase/NewArticle";
+import InvoiceView from "./components/knowledgebase/InvoiceView";
 
 import "./styles/dashboard.css";
 
@@ -80,6 +83,12 @@ function App() {
 <Route path="/tasks"         element={<Tasks />} />
 <Route path="/tasks/create"  element={<CreateTask />} />
 <Route path="/tasks/:id"     element={<TaskDetail />} />
+
+  <Route path="/knowledge-base" element={<KnowledgeBase />} />
+ <Route path="/knowledge-base/new" element={<NewArticle />} />
+<Route path="/knowledge-base/edit/:id" element={<NewArticle />} />
+<Route path="/knowledge-base/:id" element={<InvoiceView />} />
+
           </Route>
         </Route>
 

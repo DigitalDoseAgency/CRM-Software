@@ -11,3 +11,4 @@ from .meetings  import Meeting
 from .opportunity import Opportunity 
 from .team         import Team  
 from .call         import Call
+from .knowledge_base import KnowledgeBaseArticle, KBCategory, KBPortal, KBTeam

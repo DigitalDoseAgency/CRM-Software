@@ -1,0 +1,95 @@
+.crm-container {
+  padding: 20px;
+}
+
+.crm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.crm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.crm-search {
+  padding: 8px;
+  width: 250px;
+}
+
+.btn-primary {
+  background: #c0392b;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+}
+
+.btn-outline {
+  border: 1px solid #c0392b;
+  background: white;
+  color: #c0392b;
+  padding: 8px 14px;
+}
+
+.crm-table {
+  margin-top: 20px;
+}
+
+.crm-row {
+  display: grid;
+  grid-template-columns: 50px 2fr 1fr 1fr 1fr;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.crm-row.header {
+  font-weight: bold;
+  background: #fafafa;
+}
+
+.link {
+  color: #c0392b;
+  cursor: pointer;
+}
+
+.drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 420px;
+  height: 100%;
+  background: white;
+  box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.drawer-body {
+  flex: 1;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drawer-footer {
+  padding: 15px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}

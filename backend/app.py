@@ -15,6 +15,8 @@ from routes.teams import teams_bp
 from routes.calls import calls_bp
 from routes.calendar import calendar_bp
 from routes.meetings import meetings_bp
+from routes.knowledge_base import kb_bp
+from routes.campaigns import campaigns_bp
 
 def create_app():
     app = Flask(__name__)
@@ -57,7 +59,9 @@ def create_app():
     app.register_blueprint(calls_bp,         url_prefix="/api")
     app.register_blueprint(calendar_bp,      url_prefix="/api")
     app.register_blueprint(meetings_bp,      url_prefix="/api")
-
+    app.register_blueprint(kb_bp,            url_prefix="/api")
+    app.register_blueprint(campaigns_bp,     url_prefix="/api/campaigns")
+    
     @app.route("/")
     def home():
         return {"message": "Backend API is running successfully"}
