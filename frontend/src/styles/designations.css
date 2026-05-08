@@ -1,0 +1,309 @@
+.dh-page {
+  padding: 18px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  color: #1f2a44;
+}
+
+.dh-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.dh-header h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.dh-breadcrumb {
+  margin-top: 4px;
+  color: #8b97b2;
+  font-size: 13px;
+}
+
+.dh-toolbar,
+.dh-actionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #e4e9f3;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.dh-searchBox {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e1e7f0;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  min-width: 360px;
+}
+
+.dh-searchIcon {
+  margin: 0 12px;
+  color: #7b8794;
+}
+
+.dh-searchBox input {
+  border: none;
+  outline: none;
+  padding: 12px 12px 12px 0;
+  width: 100%;
+  font-size: 14px;
+}
+
+.dh-filterBtn,
+.dh-primaryBtn,
+.dh-toggleGroup button,
+.dh-rowActions button,
+.dh-modalFooter button,
+.dh-iconBtn,
+.dh-tree-actions button {
+  border: 1px solid #d8e1ef;
+  background: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.dh-filterBtn {
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dh-primaryBtn {
+  background: #2a80ff;
+  color: #fff;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(42, 128, 255, 0.18);
+}
+
+.dh-toggleGroup {
+  display: flex;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.dh-toggleGroup button {
+  padding: 12px 14px;
+  border-radius: 0;
+  min-width: 48px;
+}
+
+.dh-toggleGroup button.active {
+  background: #111;
+  color: #fff;
+}
+
+.dh-tableCard,
+.dh-panel {
+  background: #fff;
+  border: 1px solid #e4e9f3;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(31, 42, 68, 0.04);
+}
+
+.dh-tableCard {
+  overflow: hidden;
+}
+
+.dh-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dh-table th,
+.dh-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1f7;
+  text-align: left;
+  font-size: 14px;
+}
+
+.dh-table thead th {
+  color: #8b97b2;
+  font-weight: 600;
+  background: #fff;
+}
+
+.dh-strong { font-weight: 600; }
+.dh-empty { text-align: center; padding: 30px; color: #7b8794; }
+
+.dh-pill {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+.dh-pill.active { background: #eff8f1; color: #1d7a46; border-color: #cdeed8; }
+.dh-pill.inactive { background: #f7f8fb; color: #6b7280; border-color: #e5e7eb; }
+
+.dh-rowActions {
+  display: inline-flex;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.dh-rowActions button {
+  padding: 7px 10px;
+}
+
+.dh-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.dh-panel {
+  padding: 18px;
+  min-height: 600px;
+}
+
+.dh-panel h2 {
+  margin: 0 0 18px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.dh-treeList {
+  font-family: monospace;
+  font-size: 16px;
+  line-height: 2.1;
+}
+
+.dh-tree-node { margin-bottom: 8px; }
+.dh-tree-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  border: 1px solid #d7e4fb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.dh-tree-name { font-weight: 600; }
+.dh-tree-meta { color: #7b8794; font-size: 12px; }
+.dh-tree-actions { display: flex; gap: 8px; }
+.dh-tree-actions button { padding: 6px 8px; }
+.dh-tree-children { margin-left: 20px; border-left: 1px solid #dfe7f5; padding-left: 14px; }
+
+.dh-newHierarchy {
+  font-weight: 700;
+  margin-top: 18px;
+  font-size: 18px;
+}
+
+.dh-hierarchyPanel {
+  position: relative;
+}
+
+.dh-panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dh-hierarchyCanvas {
+  position: relative;
+  min-height: 480px;
+  padding: 12px;
+}
+
+.dh-modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 20, 33, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.dh-modal {
+  width: min(560px, calc(100vw - 32px));
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.dh-modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.dh-modalHeader h3 { margin: 0; }
+.dh-modalHeader button { background: transparent; border: none; font-size: 28px; cursor: pointer; }
+
+.dh-form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.dh-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #344054;
+}
+
+.dh-form input,
+.dh-form select,
+.dh-form textarea {
+  border: 1px solid #d8e1ef;
+  border-radius: 10px;
+  padding: 12px;
+  outline: none;
+  font-size: 14px;
+}
+
+.dh-checkbox {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.dh-modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dh-modalFooter button {
+  padding: 10px 14px;
+}
+
+.dh-message {
+  background: #f5faff;
+  border: 1px solid #d7ebff;
+  color: #2563eb;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1100px) {
+  .dh-grid { grid-template-columns: 1fr; }
+  .dh-searchBox { min-width: 100%; }
+  .dh-toolbar, .dh-actionsRow { flex-direction: column; align-items: stretch; }
+}
+

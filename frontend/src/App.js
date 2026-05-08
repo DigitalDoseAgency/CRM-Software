@@ -31,19 +31,17 @@ import CreateMeeting  from "./components/meetings/CreateMeeting";
 import Tasks      from "./pages/Tasks";
 import TaskDetail  from "./components/tasks/TaskDetail";
 import CreateTask  from "./components/tasks/CreateTask";
-<<<<<<< HEAD
 import KnowledgeBase from "./pages/KnowledgeBase";
 import NewArticle from "./components/knowledgebase/NewArticle";
 import InvoiceView from "./components/knowledgebase/InvoiceView";
-
-=======
 import Cases from "./pages/Cases";
 import CaseDetail from "./components/cases/CaseDetail";
 import EmployeesPage from "./pages/Employees";
 import LeavesPage from "./pages/Leaves";
 import AttendancePage from "./pages/Attendance";
 import HolidayPage from "./pages/Holidays";
->>>>>>> 803553c9ed9bfd61082f6a31add8469b42e3db38
+import Designations from "./pages/Designations";
+
 import "./styles/dashboard.css";
 
 function App() {
@@ -93,12 +91,11 @@ function App() {
 <Route path="/tasks/create"  element={<CreateTask />} />
 <Route path="/tasks/:id"     element={<TaskDetail />} />
 
-<<<<<<< HEAD
-  <Route path="/knowledge-base" element={<KnowledgeBase />} />
- <Route path="/knowledge-base/new" element={<NewArticle />} />
+<Route path="/knowledge-base" element={<KnowledgeBase />} />
+<Route path="/knowledge-base/new" element={<NewArticle />} />
 <Route path="/knowledge-base/edit/:id" element={<NewArticle />} />
 <Route path="/knowledge-base/:id" element={<InvoiceView />} />
-=======
+ 
 <Route path="/cases"         element={<Cases />} />
 <Route path="/cases/:id"     element={<CaseDetail />} />
 
@@ -106,9 +103,7 @@ function App() {
 <Route path="/hr/leaves" element={<LeavesPage />} />
 <Route path="/hr/attendance" element={<AttendancePage />} />
 <Route path="/hr/holiday" element={<HolidayPage/>} />
-
-
->>>>>>> 803553c9ed9bfd61082f6a31add8469b42e3db38
+<Route path="/hr/designations" element={<Designations />} />
 
           </Route>
         </Route>

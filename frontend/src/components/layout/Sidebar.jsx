@@ -35,7 +35,7 @@ const supportItems = [
       { label: "Shift Roster", path: "/hr/shift-roster", icon: Users },
       { label: "Attendance",   path: "/hr/attendance",   icon: Users },
       { label: "Holiday",      path: "/hr/holiday",      icon: Users },
-      { label: "Designation",  path: "/hr/designation",  icon: Users },
+      { label: "Designation",  path: "/hr/designations",  icon: Users },
       { label: "Appreciation", path: "/hr/appreciation", icon: Users },
       { label: "Performance", path: "/hr/performance", icon: Users },
       { label: "Payroll", path: "/hr/payroll", icon: Users },
