@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db
 from models.account import Account
+from models.user import User
 
 accounts_bp = Blueprint("accounts", __name__)
 
@@ -10,12 +11,27 @@ def _ensure_owner(account, user_id):
     return account and str(account.user_id) == str(user_id)
 
 
+def _matches_current_user(record_assigned_user, user):
+    if not record_assigned_user or not user:
+        return False
+    assigned = str(record_assigned_user).strip().lower()
+    return assigned in {
+        str(user.username).strip().lower(),
+        str(user.fullname).strip().lower(),
+    }
+
+
 @accounts_bp.route("/accounts", methods=["GET"])
 @accounts_bp.route("/accounts/my", methods=["GET"])
 @jwt_required()
 def get_accounts():
     user_id = get_jwt_identity()
-    accounts = Account.query.filter(Account.user_id == user_id).order_by(Account.created_at.desc()).all()
+    current_user = User.query.get(user_id)
+    accounts = Account.query.order_by(Account.created_at.desc()).all()
+    accounts = [
+        a for a in accounts
+        if str(a.user_id) == str(user_id) or _matches_current_user(a.assigned_user, current_user)
+    ]
     return jsonify([a.to_dict() for a in accounts]), 200
 
 

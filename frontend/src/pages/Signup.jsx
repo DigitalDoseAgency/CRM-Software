@@ -54,7 +54,8 @@ function Signup() {
     let newErrors = {};
 
     if (!formData.fullname.trim())               newErrors.fullname = "Full name required";
-    if (!/^[0-9]{10}$/.test(formData.phone))     newErrors.phone    = "Enter valid 10 digit phone number";
+    // Accept international phone formats (optional leading +) and 10-15 digits
+    if (!/^\+?\d{10,15}$/.test(formData.phone)) newErrors.phone    = "Enter valid phone number (10-15 digits)";
     if (!/^\S+@\S+\.\S+$/.test(formData.email))  newErrors.email    = "Enter valid email address";
     if (!formData.role)                           newErrors.role     = "Select account type";
     if (!formData.username.trim())                newErrors.username = "Username required";
@@ -70,7 +71,12 @@ function Signup() {
         setFormData({ fullname: "", phone: "", email: "", role: "", username: "", password: "" });
         navigate("/");
       } catch (error) {
-        alert(error.response?.data?.error || "Signup failed");
+        const backendMessage =
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Signup failed";
+        alert(backendMessage);
       } finally {
         setLoading(false);
       }

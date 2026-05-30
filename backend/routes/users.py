@@ -62,10 +62,13 @@ def get_user(user_id):
 @users_bp.route("/users", methods=["POST"])
 @jwt_required()
 def create_user():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     if not data.get("username") or not data.get("fullname"):
         return jsonify({"error": "Username and full name are required"}), 400
+
+    if not data.get("password"):
+        return jsonify({"error": "Password is required"}), 400
 
     if User.query.filter(
         or_(User.email    == data.get("email"),
@@ -73,9 +76,7 @@ def create_user():
     ).first():
         return jsonify({"error": "Username or email already exists"}), 400
 
-    hashed = bcrypt.generate_password_hash(
-        data.get("password", "changeme123")
-    ).decode("utf-8")
+    hashed = bcrypt.generate_password_hash(data["password"]).decode("utf-8")
 
     user = User(
         fullname = data.get("fullname", "").strip(),

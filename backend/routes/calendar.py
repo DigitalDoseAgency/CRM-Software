@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from models.user import User
 from models.meetings import Meeting
 from models.tasks import Task
 from models.call import Call
@@ -24,10 +25,21 @@ def _can_access_meeting(meeting, user_id):
     )
 
 
+def _matches_current_user(record_assigned_user, user):
+    if not record_assigned_user or not user:
+        return False
+    assigned = str(record_assigned_user).strip().lower()
+    return assigned in {
+        str(user.username).strip().lower(),
+        str(user.fullname).strip().lower(),
+    }
+
+
 @calendar_bp.route("/calendar/events", methods=["GET"])
 @jwt_required()
 def get_calendar_events():
     user_id = get_jwt_identity()
+    current_user = User.query.get(user_id)
     events = []
 
     # ── Meetings ──
@@ -51,8 +63,10 @@ def get_calendar_events():
         })
 
     # ── Calls ──
-    calls = Call.query.filter(Call.user_id == user_id).all()
+    calls = Call.query.all()
     for c in calls:
+        if str(c.user_id) != str(user_id) and not _matches_current_user(c.assigned_user, current_user):
+            continue
         if not c.date_start:
             continue
 

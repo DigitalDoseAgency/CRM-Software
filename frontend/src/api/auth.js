@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://127.0.0.1:5000/api/auth",
+  // Use localhost so origin matches backend CORS (backend allows http://localhost:3000)
+  baseURL: "http://localhost:5000/api/auth",
 });
 
 // REGISTER

@@ -54,7 +54,8 @@ function Login() {
       navigate("/dashboard");
 
     } catch (error) {
-      alert(error.response?.data?.error || "Login failed");
+      const msg = error.response?.data?.error || error.response?.data?.message || error.message || "Login failed";
+      alert(msg);
     } finally {
       setLoading(false);
     }

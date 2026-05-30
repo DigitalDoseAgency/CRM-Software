@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db
 from models.call import Call
+from models.user import User
 
 calls_bp = Blueprint("calls", __name__)
 
@@ -10,12 +11,27 @@ def _ensure_owner(call, user_id):
     return call and str(call.user_id) == str(user_id)
 
 
+def _matches_current_user(record_assigned_user, user):
+    if not record_assigned_user or not user:
+        return False
+    assigned = str(record_assigned_user).strip().lower()
+    return assigned in {
+        str(user.username).strip().lower(),
+        str(user.fullname).strip().lower(),
+    }
+
+
 @calls_bp.route("/calls", methods=["GET"])
 @calls_bp.route("/calls/my", methods=["GET"])
 @jwt_required()
 def get_calls():
     user_id = get_jwt_identity()
-    calls = Call.query.filter(Call.user_id == user_id).order_by(Call.created_at.desc()).all()
+    current_user = User.query.get(user_id)
+    calls = Call.query.order_by(Call.created_at.desc()).all()
+    calls = [
+        c for c in calls
+        if str(c.user_id) == str(user_id) or _matches_current_user(c.assigned_user, current_user)
+    ]
     return jsonify([c.to_dict() for c in calls]), 200
 
 
