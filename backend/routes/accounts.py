@@ -28,6 +28,10 @@ def get_accounts():
     user_id = get_jwt_identity()
     current_user = User.query.get(user_id)
     accounts = Account.query.order_by(Account.created_at.desc()).all()
+
+    if current_user and getattr(current_user, "role", "").strip().lower() == "admin":
+        return jsonify([a.to_dict() for a in accounts]), 200
+
     accounts = [
         a for a in accounts
         if str(a.user_id) == str(user_id) or _matches_current_user(a.assigned_user, current_user)

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import Dashboard from "./pages/Dashboard";
+import Emails from "./pages/Emails";
 import Accounts from "./pages/Accounts";
 import Contacts from "./pages/Contacts";
 import CreateContact from "./pages/CreateContact";   
@@ -82,7 +83,8 @@ function App() {
 <Route path="/calls"         element={<Calls />} />
 <Route path="/calls/create"  element={<CreateCall />} />
 <Route path="/calls/:id"     element={<CallDetail />} />
-<Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/emails" element={<Emails />} />
 
 <Route path="/meetings"         element={<Meetings />} />
 <Route path="/meetings/create"  element={<CreateMeeting />} />

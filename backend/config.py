@@ -2,13 +2,14 @@ import os
 from dotenv import load_dotenv
 from datetime import timedelta
 
-load_dotenv()
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"), override=True)
 
 class Config:
     # Resolve SQLite paths relative to the backend package so the running
     # server always uses the same file regardless of the current working dir.
     _env_db = os.getenv("DATABASE_URL")
-    _base_dir = os.path.abspath(os.path.dirname(__file__))
+    _base_dir = BASE_DIR
     _default_db = f"sqlite:///{os.path.join(_base_dir, 'instance', 'crm.db').replace('\\', '/')}"
 
     if _env_db:
