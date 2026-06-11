@@ -18,4 +18,4 @@ __pycache__/
 Thumbs.db
 
 # React build
-frontend/build/
+frontend/build/.env
