@@ -25,7 +25,7 @@ function Login() {
     e.preventDefault();
 
     let newErrors = {};
-    if (!formData.role)             newErrors.role     = "Please select account type";
+    if (!formData.role)            newErrors.role     = "Please select account type";
     if (!formData.username.trim())  newErrors.username = "Username or Email required";
     if (!formData.password.trim())  newErrors.password = "Password required";
     setErrors(newErrors);
@@ -40,16 +40,20 @@ function Login() {
         password: formData.password,
       });
 
-      const { token, role, username } = response.data;
+      // Destructure all user fields returned from your backend
+      const { token, role, username, email, team } = response.data;
 
       if (role !== formData.role) {
         alert("Selected role does not match your account role.");
         return;
       }
 
-      localStorage.setItem("token",    token);
-      localStorage.setItem("role",     role);
+      // Store ALL data required by the Settings and Sidebar components
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
       localStorage.setItem("username", username);
+      localStorage.setItem("userEmail", email || ""); 
+      localStorage.setItem("team", team || "None");
 
       navigate("/dashboard");
 
@@ -64,8 +68,6 @@ function Login() {
   return (
     <div className="login-page">
       <div className="login-wrapper">
-
-        {/* Logo */}
         <div className="logo">
           <img src={logo} alt="DigitalDose Logo" />
           <div className="logo-text">
@@ -75,20 +77,19 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-
-          {/* Role */}
           <div className="form-group">
             <label>Account Type</label>
             <select name="role" value={formData.role} onChange={handleChange}>
               <option value="">Select Account Type</option>
               <option value="admin">Administration</option>
+              <option value="manager">Manager</option>
+              <option value="hr">HR</option>
               <option value="employee">Employee</option>
               <option value="client">Client</option>
             </select>
             {errors.role && <div className="error">{errors.role}</div>}
           </div>
 
-          {/* Username */}
           <div className="form-group">
             <label>Username or Email</label>
             <input
@@ -101,7 +102,6 @@ function Login() {
             {errors.username && <div className="error">{errors.username}</div>}
           </div>
 
-          {/* Password */}
           <div className="form-group">
             <label>Password</label>
             <div className="password-wrapper">
@@ -134,7 +134,6 @@ function Login() {
             <span>Don't have an account?</span>
             <Link to="/signup">Sign Up</Link>
           </div>
-
         </form>
       </div>
     </div>

@@ -22,28 +22,40 @@ from routes.leaves import leaves_bp
 from routes.attendance import attendance_bp
 from routes.documents import documents_bp
 from routes.holidays import holiday_bp
+from routes.emails import emails_bp
+
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://localhost:3002",
+]
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
+    CORS(app, supports_credentials=True, origins=ALLOWED_ORIGINS)
 
     @app.after_request
     def add_cors_headers(response):
-        response.headers["Access-Control-Allow-Origin"]      = "http://localhost:3000"
+        origin = request.headers.get("Origin")
+        if origin in ALLOWED_ORIGINS:
+            response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
-        response.headers["Access-Control-Allow-Headers"]     = "Content-Type, Authorization"
-        response.headers["Access-Control-Allow-Methods"]     = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
         return response
 
     @app.before_request
     def handle_preflight():
         if request.method == "OPTIONS":
+            origin = request.headers.get("Origin")
             res = Response()
-            res.headers["Access-Control-Allow-Origin"]      = "http://localhost:3000"
+            if origin in ALLOWED_ORIGINS:
+                res.headers["Access-Control-Allow-Origin"] = origin
             res.headers["Access-Control-Allow-Credentials"] = "true"
-            res.headers["Access-Control-Allow-Headers"]     = "Content-Type, Authorization"
-            res.headers["Access-Control-Allow-Methods"]     = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            res.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            res.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
             return res, 200
 
     db.init_app(app)
@@ -51,25 +63,27 @@ def create_app():
     jwt.init_app(app)
     migrate.init_app(app, db)
 
-    app.register_blueprint(auth_bp,          url_prefix="/api/auth")
-    app.register_blueprint(dashboard_bp,     url_prefix="/api")
-    app.register_blueprint(tasks_bp,         url_prefix="/api")
-    app.register_blueprint(accounts_bp,      url_prefix="/api")
-    app.register_blueprint(contacts_bp,      url_prefix="/api")
-    app.register_blueprint(leads_bp,         url_prefix="/api")
+    app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    app.register_blueprint(dashboard_bp, url_prefix="/api")
+    app.register_blueprint(tasks_bp, url_prefix="/api")
+    app.register_blueprint(accounts_bp, url_prefix="/api")
+    app.register_blueprint(contacts_bp, url_prefix="/api")
+    app.register_blueprint(leads_bp, url_prefix="/api")
     app.register_blueprint(opportunities_bp, url_prefix="/api")
-    app.register_blueprint(users_bp,         url_prefix="/api")
-    app.register_blueprint(teams_bp,         url_prefix="/api")
-    app.register_blueprint(calls_bp,         url_prefix="/api")
-    app.register_blueprint(calendar_bp,      url_prefix="/api")
-    app.register_blueprint(meetings_bp,      url_prefix="/api")
-    app.register_blueprint(kb_bp,            url_prefix="/api")
-    app.register_blueprint(campaigns_bp,     url_prefix="/api/campaigns")
-    app.register_blueprint(cases_bp,         url_prefix="/api")
-    app.register_blueprint(leaves_bp,        url_prefix="/api")
-    app.register_blueprint(attendance_bp,    url_prefix="/api")
-    app.register_blueprint(documents_bp,     url_prefix="/api")
-    app.register_blueprint(holiday_bp,       url_prefix="/api")
+    app.register_blueprint(users_bp, url_prefix="/api")
+    app.register_blueprint(teams_bp, url_prefix="/api")
+    app.register_blueprint(calls_bp, url_prefix="/api")
+    app.register_blueprint(calendar_bp, url_prefix="/api")
+    app.register_blueprint(meetings_bp, url_prefix="/api")
+    app.register_blueprint(kb_bp, url_prefix="/api/kb")
+    app.register_blueprint(campaigns_bp, url_prefix="/api/campaigns")
+    app.register_blueprint(cases_bp, url_prefix="/api")
+    app.register_blueprint(leaves_bp, url_prefix="/api")
+    app.register_blueprint(attendance_bp, url_prefix="/api")
+    app.register_blueprint(documents_bp, url_prefix="/api")
+    app.register_blueprint(holiday_bp, url_prefix="/api")
+    app.register_blueprint(emails_bp, url_prefix="/api/emails")
+
     @app.route("/")
     def home():
         return {"message": "Backend API is running successfully"}

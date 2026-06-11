@@ -9,51 +9,21 @@ const HOUR_HEIGHT_PX = 56;
 const TOTAL_HEIGHT   = HOUR_HEIGHT_PX * 24; // 1344px
 
 /* ─────────────────────────────────────────
-   Normalisers
+   Priority Theme Palette Styles Configuration mapping tokens
 ───────────────────────────────────────── */
-const meetingToEvent = (m) => {
-  const start = new Date(m.meeting_time);
-  const end   = new Date(start.getTime() + 60 * 60 * 1000);
-  return {
-    id:        `meeting-${m.id}`,
-    title:     m.title || "Meeting",
-    subtitle:  m.client_name || null,
-    platform:  m.platform   || null,
-    type:      "meeting",
-    all_day:   false,
-    startDate: start,
-    endDate:   end,
-    color:     "#3b82f6",
-    bg:        "rgba(59,130,246,0.18)",
-  };
-};
-
 const PRIORITY_STYLE = {
   high:   { color: "#ef4444", bg: "rgba(239,68,68,0.15)" },
   medium: { color: "#f59e0b", bg: "rgba(245,158,11,0.15)" },
   low:    { color: "#10b981", bg: "rgba(16,185,129,0.15)" },
 };
 
-const taskToEvent = (t) => {
-  const p = PRIORITY_STYLE[t.priority] || PRIORITY_STYLE.low;
-  return {
-    id:        `task-${t.id}`,
-    title:     t.title || t.name || "Task",
-    type:      "task",
-    all_day:   true,
-    startDate: new Date(t.due_date),
-    endDate:   null,
-    ...p,
-  };
-};
-
 /* ─────────────────────────────────────────
-   Calendar helpers
+   Calendar Helpers & Locales
 ───────────────────────────────────────── */
 const DAY_NAMES   = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MONTH_NAMES = [
   "January","February","March","April","May","June",
-  "July","August","September","October","November","December",
+  "July","August","September","October","November","December"
 ];
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2,"0") + ":00");
 
@@ -63,8 +33,11 @@ const startOfWeek = (date) => {
   d.setHours(0,0,0,0);
   return d;
 };
+
 const addDays  = (date, n) => { const d = new Date(date); d.setDate(d.getDate()+n); return d; };
+
 const isSameDay = (a, b) =>
+  a && b &&
   a.getFullYear() === b.getFullYear() &&
   a.getMonth()    === b.getMonth()    &&
   a.getDate()     === b.getDate();
@@ -91,7 +64,7 @@ const useNow = () => {
 };
 
 /* ─────────────────────────────────────────
-   EventChip (all-day strip)
+   EventChip (all-day strip component)
 ───────────────────────────────────────── */
 const EventChip = ({ ev }) => (
   <div
@@ -105,7 +78,7 @@ const EventChip = ({ ev }) => (
 );
 
 /* ─────────────────────────────────────────
-   WEEK VIEW
+   WEEK VIEW COMPONENT MODULE
 ───────────────────────────────────────── */
 const WeekView = ({ weekStart, events, now }) => {
   const days      = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -117,8 +90,7 @@ const WeekView = ({ weekStart, events, now }) => {
       const px = timeToPx(now.getHours(), now.getMinutes());
       scrollRef.current.scrollTop = Math.max(0, px - 200);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [now]);
 
   const nowLinePx = timeToPx(now.getHours(), now.getMinutes());
   const nowLabel  = now.toLocaleTimeString("en-US", { hour:"2-digit", minute:"2-digit", hour12: false });
@@ -126,7 +98,7 @@ const WeekView = ({ weekStart, events, now }) => {
   return (
     <div className="cal-week-wrap">
 
-      {/* Header */}
+      {/* Grid Headers Row */}
       <div className="cal-week-header">
         <div className="cal-gutter" />
         {days.map((d, i) => {
@@ -140,7 +112,7 @@ const WeekView = ({ weekStart, events, now }) => {
         })}
       </div>
 
-      {/* All-day row */}
+      {/* All-day Multi Tasks Row */}
       <div className="cal-allday-row">
         <div className="cal-gutter cal-gutter-sm">all-day</div>
         {days.map((d, i) => {
@@ -153,17 +125,17 @@ const WeekView = ({ weekStart, events, now }) => {
         })}
       </div>
 
-      {/* Scrollable time grid */}
+      {/* Scrollable time grid framework map scene */}
       <div className="cal-week-grid" ref={scrollRef}>
 
-        {/* Hour labels column */}
+        {/* Hour labels sidebar gutter column */}
         <div className="cal-hours-col">
           {HOURS.map((h) => (
             <div key={h} className="cal-hour-label" style={{ height: HOUR_HEIGHT_PX }}>{h}</div>
           ))}
         </div>
 
-        {/* Day columns */}
+        {/* Day columns blocks track loop layers */}
         {days.map((d, di) => {
           const isToday   = isSameDay(d, now);
           const dayEvents = events.filter((e) => !e.all_day && isSameDay(e.startDate, d));
@@ -174,12 +146,12 @@ const WeekView = ({ weekStart, events, now }) => {
               className={"cal-day-col" + (isToday ? " cal-today-col" : "")}
               style={{ position: "relative", height: TOTAL_HEIGHT }}
             >
-              {/* Hour grid lines */}
+              {/* Hour horizontal separator cell lines */}
               {HOURS.map((h) => (
                 <div key={h} className="cal-hour-cell" style={{ height: HOUR_HEIGHT_PX }} />
               ))}
 
-              {/* Red time line */}
+              {/* Red tracker line component layer node overlay */}
               {isToday && (
                 <div
                   className="cal-now-line"
@@ -190,7 +162,7 @@ const WeekView = ({ weekStart, events, now }) => {
                 </div>
               )}
 
-              {/* Meeting blocks */}
+              {/* Meeting blocks card segments loop lists inside columns */}
               {dayEvents.map((ev) => {
                 const topPx = timeToPx(ev.startDate.getHours(), ev.startDate.getMinutes());
                 const endH  = ev.endDate ? ev.endDate.getHours()   : ev.startDate.getHours() + 1;
@@ -210,25 +182,18 @@ const WeekView = ({ weekStart, events, now }) => {
                       background:   ev.bg,
                       borderLeft:   `3px solid ${ev.color}`,
                       borderRadius: 6,
-                      padding:      "3px 6px",
+                      padding:      "4px 8px",
                       overflow:     "hidden",
                       boxSizing:    "border-box",
                       cursor:       "pointer",
                     }}
                     title={ev.title}
                   >
-                    <div className="cal-event-title">
-                      {ev.type === "meeting" ? "📅 " : ""}{ev.title}
+                    <div className="cal-event-title" style={{ fontSize: "12.5px", fontWeight: "700", color: "#1a2035" }}>
+                      {ev.type === "meeting" ? "📅 " : "📞 "}{ev.title}
                     </div>
-                    {ev.subtitle && <div className="cal-event-subtitle">{ev.subtitle}</div>}
-                    {ev.platform && <div className="cal-event-platform">{ev.platform}</div>}
-                    {ev.endDate && (
-                      <div className="cal-event-time">
-                        {ev.startDate.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:false})}
-                        {" – "}
-                        {ev.endDate.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:false})}
-                      </div>
-                    )}
+                    {ev.subtitle && <div className="cal-event-subtitle" style={{ fontSize: "11px", color: "#8a94a6", marginTop: "2px" }}>{ev.subtitle}</div>}
+                    {ev.platform && <div className="cal-event-platform" style={{ fontSize: "11px", fontWeight: "600", color: ev.color, marginTop: "2px" }}>{ev.platform}</div>}
                   </div>
                 );
               })}
@@ -241,7 +206,7 @@ const WeekView = ({ weekStart, events, now }) => {
 };
 
 /* ─────────────────────────────────────────
-   MONTH VIEW
+   MONTH VIEW COMPONENT MODULE
 ───────────────────────────────────────── */
 const MonthView = ({ year, month, events, now }) => {
   const firstDay = new Date(year, month, 1);
@@ -286,14 +251,14 @@ const MonthView = ({ year, month, events, now }) => {
 };
 
 /* ─────────────────────────────────────────
-   TIMELINE VIEW
+   TIMELINE VIEW COMPONENT MODULE
 ───────────────────────────────────────── */
 const TimelineView = ({ weekStart, events, now }) => {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   return (
     <div className="cal-timeline-wrap">
       <div className="cal-timeline-header">
-        <div className="cal-tl-label-col">Event</div>
+        <div className="cal-tl-label-col">Event Name</div>
         {days.map((d, i) => {
           const isToday = isSameDay(d, now);
           return (
@@ -308,7 +273,7 @@ const TimelineView = ({ weekStart, events, now }) => {
         <div key={ev.id} className="cal-tl-row">
           <div className="cal-tl-label-col">
             <span className="cal-tl-dot" style={{ background: ev.color }} />
-            <span className="cal-tl-type">{ev.type === "meeting" ? "📅" : "✓"}</span>
+            <span className="cal-tl-type">{ev.type === "meeting" ? "📅" : ev.type === "call" ? "📞" : "✓"}</span>
             <span className="cal-tl-title">{ev.title}</span>
           </div>
           {days.map((d, i) => (
@@ -322,13 +287,13 @@ const TimelineView = ({ weekStart, events, now }) => {
           ))}
         </div>
       ))}
-      {events.length === 0 && <div className="cal-tl-empty">No events this week</div>}
+      {events.length === 0 && <div className="cal-tl-empty">No events scheduled this week</div>}
     </div>
   );
 };
 
 /* ─────────────────────────────────────────
-   MAIN
+   MAIN PAGE ARCHITECTURE VIEW MODULE
 ───────────────────────────────────────── */
 const CalendarPage = () => {
   const now                   = useNow();
@@ -336,35 +301,75 @@ const CalendarPage = () => {
   const [current, setCurrent] = useState(new Date());
   const [events, setEvents]   = useState([]);
   const [loading, setLoading] = useState(true);
-  const [apiLog, setApiLog]   = useState([]);
 
   const weekStart = startOfWeek(current);
 
   useEffect(() => {
-    setLoading(true);
-    const log = [];
-
-    getCalendarEvents()
-      .then((res) => {
-        const data = Array.isArray(res) ? res : res?.data ?? [];
-
-        const all = data.map((ev) => ({
-          ...ev,
-          startDate: new Date(ev.start),
-          endDate:   ev.end ? new Date(ev.end) : null,
-        }));
-
-        log.push(`events: ${all.length}`);
-        setApiLog(log);
-        setEvents(all);
-      })
-      .catch((err) => {
-        console.error("Calendar fetch error:", err);
-        log.push(`ERROR: ${err}`);
-        setApiLog(log);
-      })
-      .finally(() => setLoading(false));
+    fetchCalendarStream();
   }, []);
+
+  const fetchCalendarStream = async () => {
+    try {
+      setLoading(true);
+      const res = await getCalendarEvents();
+      const data = Array.isArray(res) ? res : res?.data ?? [];
+
+      // Unified layout transformer normalizing fields from combined meetings + tasks arrays
+      const transformedEvents = data.map((ev) => {
+        const start = new Date(ev.start);
+        
+        // 1. If it's a meeting module row context
+        if (ev.type === "meeting") {
+          return {
+            id: ev.id,
+            title: ev.title,
+            subtitle: ev.client_name || "Account Sync",
+            platform: ev.platform || "Google Meet",
+            type: "meeting",
+            all_day: false,
+            startDate: start,
+            endDate: new Date(start.getTime() + 60 * 60 * 1000), // Default 1 hour slot blocks safely
+            color: "#3b82f6",
+            bg: "rgba(59, 130, 246, 0.15)",
+          };
+        }
+
+        // 2. If it's a call module row context
+        if (ev.type === "call") {
+          return {
+            id: ev.id,
+            title: ev.title,
+            type: "call",
+            all_day: false,
+            startDate: start,
+            endDate: ev.end ? new Date(ev.end) : new Date(start.getTime() + 30 * 60 * 1000),
+            color: "#f97316",
+            bg: "rgba(249, 115, 22, 0.15)",
+          };
+        }
+
+        // 3. Fallback: Treat as a Task entry module mapping priority style color hex codes
+        const priorityKey = String(ev.priority || "low").toLowerCase();
+        const theme = PRIORITY_STYLE[priorityKey] || PRIORITY_STYLE.low;
+
+        return {
+          id: ev.id,
+          title: ev.title,
+          type: "task",
+          all_day: true,
+          startDate: start,
+          endDate: null,
+          ...theme,
+        };
+      });
+
+      setEvents(transformedEvents);
+    } catch (err) {
+      console.error("Calendar operational stream fetch crash:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const goToday = () => setCurrent(new Date());
   const goPrev  = () => {
@@ -385,7 +390,7 @@ const CalendarPage = () => {
   return (
     <div className="cal-page">
 
-      {/* Topbar */}
+      {/* Top action layout bar */}
       <div className="cal-topbar">
         <div className="cal-topbar-left">
           <button className="cal-nav-btn" onClick={goPrev}>
@@ -408,7 +413,7 @@ const CalendarPage = () => {
         </div>
       </div>
 
-      {/* Legend */}
+      {/* Legend Block Tokens Indicator */}
       <div className="cal-legend">
         {[
           { label:"Meetings",             color:"#3b82f6" },
@@ -423,15 +428,10 @@ const CalendarPage = () => {
         ))}
       </div>
 
-      {/* Debug strip — remove in production */}
-      <div style={{ fontSize:11, color:"#888", padding:"2px 16px", display:"flex", gap:16, flexWrap:"wrap" }}>
-        {apiLog.map((l, i) => <span key={i}>• {l}</span>)}
-      </div>
-
-      {/* Body */}
+      {/* Render Main Content Scene */}
       <div className="cal-body">
         {loading ? (
-          <div className="cal-loading"><div className="cal-spinner" />Loading events…</div>
+          <div className="cal-loading"><div className="cal-spinner" />Loading corporate schedule...</div>
         ) : view === "Week" ? (
           <WeekView weekStart={weekStart} events={events} now={now} />
         ) : view === "Month" ? (

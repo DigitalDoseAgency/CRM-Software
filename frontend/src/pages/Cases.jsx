@@ -1,12 +1,13 @@
+// src/pages/Cases.jsx
+
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import "../styles/cases.css";
 import { getCases, createCase } from "../api/cases";
 import CasesToolbar from "../components/cases/CaseToolbar";
 import CasesTable   from "../components/cases/CaseTable";
 import AddCaseModal from "../components/cases/AddCase";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
-
 
 const EMPTY_FORM = {
   title: "", 
@@ -20,7 +21,7 @@ const EMPTY_FORM = {
 };
 
 const Cases = () => {
-  const navigate = useNavigate();
+  const location = useLocation();
   const [cases, setCases]           = useState([]);
   const [search, setSearch]         = useState("");
   const [loading, setLoading]       = useState(true);
@@ -28,36 +29,19 @@ const Cases = () => {
   const [form, setForm]             = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving]         = useState(false);
-const [priorityFilter, setPriorityFilter] = useState("All");
+  const [priorityFilter, setPriorityFilter] = useState("All");
+  const [selectedCases, setSelectedCases]   = useState(new Set());
+
   useEffect(() => { 
     fetchCases(); 
-  }, []);
-const [selectedCases, setSelectedCases] = useState(new Set());
-
-
-  const handleDeleteSelected = async () => {
-    if (selectedCases.size === 0) return;
     
-    if (!window.confirm(`Are you sure you want to delete ${selectedCases.size} case(s)?`)) return;
-
-    try {
-      const token = localStorage.getItem("token"); // Grab your auth token
-
-      // Loop through every checked ID and delete it
-      for (let id of selectedCases) {
-        await axios.delete(`http://localhost:5000/api/cases/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-      }
-
-      fetchCases(); 
-      setSelectedCases(new Set()); 
-
-    } catch (error) {
-      console.error("Error deleting cases:", error);
-      alert("Failed to delete. Check the console.");
+    // Check for modal trigger from URL
+    const params = new URLSearchParams(location.search);
+    if (params.get("showModal") === "true") {
+      setShowModal(true);
     }
-  };
+  }, [location.search]);
+
   const fetchCases = async () => {
     try {
       setLoading(true);
@@ -70,10 +54,32 @@ const [selectedCases, setSelectedCases] = useState(new Set());
     }
   };
 
-  const filtered = cases.filter((c) =>
-    [c.title, c.number, c.status, c.priority, c.account_name]
-      .join(" ").toLowerCase().includes(search.toLowerCase())
-  );
+  const handleDeleteSelected = async () => {
+    if (selectedCases.size === 0) return;
+    
+    if (!window.confirm(`Are you sure you want to delete ${selectedCases.size} case(s)?`)) return;
+
+    try {
+      const token = localStorage.getItem("token");
+      for (let id of selectedCases) {
+        await axios.delete(`http://localhost:5000/api/cases/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      }
+      fetchCases(); 
+      setSelectedCases(new Set()); 
+    } catch (error) {
+      console.error("Error deleting cases:", error);
+      alert("Failed to delete. Check the console.");
+    }
+  };
+
+  const filtered = cases.filter((c) => {
+    const matchesSearch = [c.title, c.number, c.status, c.priority, c.account_name]
+      .join(" ").toLowerCase().includes(search.toLowerCase());
+    const matchesPriority = priorityFilter === "All" || c.priority === priorityFilter;
+    return matchesSearch && matchesPriority;
+  });
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -111,7 +117,6 @@ const [selectedCases, setSelectedCases] = useState(new Set());
     <div className="cases-page">
       <div className="cases-scroll">
 
-        {/* Header */}
         <div className="cases-header">
           <div className="cases-title-row">
             <div className="cases-title-accent" />
@@ -120,17 +125,14 @@ const [selectedCases, setSelectedCases] = useState(new Set());
           </div>
         </div>
 
-        {/* Toolbar */}
         <CasesToolbar
           search={search}
           onSearch={setSearch}
           onAdd={() => setShowModal(true)}
-            onDelete={handleDeleteSelected} 
-        selectedCount={selectedCases.size}
-          
+          onDelete={handleDeleteSelected} 
+          selectedCount={selectedCases.size}
         />
 
-        {/* Table */}
         <div className="table-wrapper">
           <CasesTable
             cases={filtered}
@@ -141,16 +143,15 @@ const [selectedCases, setSelectedCases] = useState(new Set());
             onRefresh={fetchCases}
             onClearSearch={() => setSearch("")}
             selected={selectedCases} 
-        setSelected={setSelectedCases}
+            setSelected={setSelectedCases}
           />
         </div>
 
       </div>
 
-      {/* Modal */}
       {showModal && (
         <AddCaseModal
-        isOpen={showModal}             // Connects to showModal
+          isOpen={showModal}
           form={form}
           formErrors={formErrors}
           saving={saving}

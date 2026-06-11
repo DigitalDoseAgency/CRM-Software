@@ -1,4 +1,7 @@
+// src/pages/Accounts.jsx
+
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import "../styles/accounts.css";
 import { getAccounts, createAccount } from "../api/accounts";
 import AccountsToolbar from "../components/accounts/AccountsToolbar";
@@ -13,6 +16,7 @@ const EMPTY_FORM = {
 };
 
 const Accounts = () => {
+  const location = useLocation();
   const [accounts, setAccounts]     = useState([]);
   const [search, setSearch]         = useState("");
   const [loading, setLoading]       = useState(true);
@@ -21,7 +25,15 @@ const Accounts = () => {
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving]         = useState(false);
 
-  useEffect(() => { fetchAccounts(); }, []);
+  useEffect(() => { 
+    fetchAccounts(); 
+    
+    // Check for modal trigger from URL
+    const params = new URLSearchParams(location.search);
+    if (params.get("showModal") === "true") {
+      setShowModal(true);
+    }
+  }, [location.search]);
 
   const fetchAccounts = async () => {
     try {
@@ -76,7 +88,6 @@ const Accounts = () => {
     <div className="accounts-page">
       <div className="accounts-scroll">
 
-        {/* Header */}
         <div className="accounts-header">
           <div className="accounts-title-row">
             <div className="accounts-title-accent" />
@@ -85,15 +96,13 @@ const Accounts = () => {
           </div>
         </div>
 
-        {/* Toolbar */}
         <AccountsToolbar
           search={search}
           onSearch={setSearch}
           onAdd={() => setShowModal(true)}
         />
 
-        {/* Table */}
-        <div className="table-wrapper">
+        <div className="acc-table-card-wrapper">
           <AccountsTable
             accounts={filtered}
             loading={loading}
@@ -104,7 +113,6 @@ const Accounts = () => {
 
       </div>
 
-      {/* Modal */}
       {showModal && (
         <AddAccountModal
           form={form}

@@ -28,10 +28,6 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
   const [loadingUsers, setLoadingUsers] = useState(false);
   const userDropdownRef = useRef(null);
 
-  // 🌟 --- PAGINATION STATES ---
-  const [currentPage, setCurrentPage] = useState(1);
-  const [entriesPerPage, setEntriesPerPage] = useState(10);
-
   // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -44,29 +40,15 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [activeUserDropdown]);
 
-  // Reset to page 1 if the priority filter changes or the data reloads
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [priorityFilter, cases.length, entriesPerPage]);
-
-  // 🌟 --- PAGINATION MATH & SLICING ---
-  const totalEntries = cases.length;
-  const totalPages = Math.ceil(totalEntries / entriesPerPage);
-  const indexOfLastEntry = currentPage * entriesPerPage;
-  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
-  
-  // Slice the array for the current page
-  const currentCases = cases.slice(indexOfFirstEntry, indexOfLastEntry);
-
-  // Update check logic to check against current page items
-  const allChecked = selected.size === currentCases.length && currentCases.length > 0;
+  // Check logic handles all matching entries concurrently
+  const allChecked = selected.size === cases.length && cases.length > 0;
 
   const toggleAll = () =>
     allChecked
       ? setSelected(new Set())
-      : setSelected(new Set(currentCases.map((c) => c.id))); // Selects all on current page
+      : setSelected(new Set(cases.map((c) => c.id))); // Selects everything in the case list
 
   const toggleRow = (id) => {
     const n = new Set(selected);
@@ -125,8 +107,16 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
   };
 
   return (
-    <div className="table-container" style={{ background: "#fff", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-      <div className="table-scroll" style={{ overflow: (showPriorityDropdown || activeUserDropdown) ? 'visible' : 'auto' }}>
+    <div className="table-container" style={{ background: "#fff", borderRadius: "8px", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", height: "100%" }}>
+      
+      {/* 🌟 FIXED SCROLL CONTAINER: Maps all records with zero page slicing */}
+      <div className="table-scroll" style={{ 
+        overflowY: "scroll", 
+        maxHeight: "calc(100vh - 320px)", 
+        position: "relative",
+        borderTopLeftRadius: "8px",
+        borderTopRightRadius: "8px"
+      }}>
         {loading ? (
           <div className="cd-loading" style={{ padding: "40px", textAlign: "center" }}>
             <div className="cd-spinner"></div>
@@ -135,7 +125,7 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
         ) : (
           <table className="cases-table" style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
+              <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left", position: "sticky", top: 0, zIndex: 10 }}>
                 <th className="col-check" style={{ padding: "14px 16px" }}>
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} style={{ cursor: "pointer" }} />
                 </th>
@@ -178,8 +168,6 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
                             background: priorityFilter === p ? "#f5eaea" : "transparent",
                             transition: "background 0.2s"
                           }}
-                          onMouseEnter={(e) => e.target.style.background = priorityFilter === p ? "#f5eaea" : "#f9f9f9"}
-                          onMouseLeave={(e) => e.target.style.background = priorityFilter === p ? "#f5eaea" : "transparent"}
                         >
                           {p}
                         </div>
@@ -194,15 +182,15 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
             </thead>
 
             <tbody>
-              {currentCases.length === 0 ? (
+              {cases.length === 0 ? (
                 <tr>
                   <td colSpan="7" style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>
                     No cases found.
                   </td>
                 </tr>
               ) : (
-                /* 🌟 Map over currentCases instead of full cases array */
-                currentCases.map((caseItem) => (
+                /* 🌟 MAP ALL 12 DIRECTLY TO BODY SO VERTICAL CSS SCROLL ACTIVATES */
+                cases.map((caseItem) => (
                   <tr 
                     key={caseItem.id} 
                     className={selected.has(caseItem.id) ? "row-selected" : ""}
@@ -246,6 +234,7 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
                       className="col-user" 
                       style={{ position: "relative", padding: "14px 16px", fontSize: "14px", color: "#475569" }} 
                       ref={activeUserDropdown === caseItem.id ? userDropdownRef : null}
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <div 
                         style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer", padding: "4px 8px", borderRadius: "4px", background: activeUserDropdown === caseItem.id ? "#f1f5f9" : "transparent" }}
@@ -278,7 +267,7 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
                                 onMouseEnter={(e) => e.target.style.background = "#f1f5f9"}
                                 onMouseLeave={(e) => e.target.style.background = "transparent"}
                               >
-                                {user.name}
+                                {user.fullname || user.username}
                               </div>
                             ))
                           )}
@@ -293,49 +282,6 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
           </table>
         )}
       </div>
-
-      {/* 🌟 --- PAGINATION FOOTER --- */}
-      {!loading && cases.length > 0 && (
-        <div className="table-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderTop: '1px solid #e2e8f0', background: '#fff', borderBottomLeftRadius: '8px', borderBottomRightRadius: '8px' }}>
-          
-          <div className="entries-info" style={{ color: '#64748b', fontSize: '14px', display: 'flex', alignItems: 'center' }}>
-            Show 
-            <select 
-              value={entriesPerPage}
-              onChange={(e) => setEntriesPerPage(Number(e.target.value))}
-              style={{ margin: '0 8px', padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', outline: 'none', background: '#fff', cursor: 'pointer' }}
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-            </select> 
-            entries
-          </div>
-
-          <div className="pagination-info" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-            <span style={{ fontSize: '13.5px', color: '#64748b', fontWeight: '500' }}>
-              Showing {totalEntries === 0 ? 0 : indexOfFirstEntry + 1} to {Math.min(indexOfLastEntry, totalEntries)} of {totalEntries} entries
-            </span>
-            
-            <div className="page-btns" style={{ display: 'flex', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden' }}>
-              <button 
-                disabled={currentPage === 1 || totalEntries === 0}
-                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                style={{ padding: '6px 14px', border: 'none', background: currentPage === 1 ? '#f8fafc' : '#fff', color: currentPage === 1 ? '#94a3b8' : '#475569', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', borderRight: '1px solid #cbd5e1', fontSize: '13.5px', fontWeight: '500' }}
-              >
-                Previous
-              </button>
-              <button 
-                disabled={currentPage === totalPages || totalEntries === 0}
-                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                style={{ padding: '6px 14px', border: 'none', background: currentPage === totalPages ? '#f8fafc' : '#fff', color: currentPage === totalPages ? '#94a3b8' : '#475569', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', fontSize: '13.5px', fontWeight: '500' }}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

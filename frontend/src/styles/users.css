@@ -18,20 +18,29 @@
 /* ═══ USERS LIST PAGE ═══ */
 .users-page {
   font-family: var(--font); background: var(--bg);
-  width: 100%; height: 100%; display: flex; flex-direction: column;
+  width: 100%; 
+  height: 100vh; /* 🌟 FORCE THE PAGE TO MATCH THE VIEWPORT HEIGHT EXACTLY */
+  display: flex; flex-direction: column;
   overflow: hidden; animation: fadeIn 0.3s ease both;
 }
 
 .users-scroll {
-  flex: 1; overflow-y: auto; padding: 28px 32px 20px; min-height: 0;
-  display: flex; flex-direction: column; gap: 16px;
+  flex: 1; 
+  overflow-y: auto !important; /* 🌟 GUARANTEES SMOOTH VERTICAL SCROLLING USING CSS PRIORITY */
+  max-height: calc(100vh - 40px); /* 🌟 LOCKS CONTAINER BOUNDS ABOVE THE WINDOW EDGE */
+  padding: 28px 32px 40px; /* Enhanced bottom padding padding to clear layout baselines */
+  min-height: 0;
+  display: flex; flex-direction: column;
+  gap: 16px;
 }
 
-.users-scroll::-webkit-scrollbar { width: 4px; }
-.users-scroll::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 4px; }
+.users-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.users-scroll::-webkit-scrollbar-track { background: transparent; }
+.users-scroll::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 10px; }
+.users-scroll::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
 
 /* Header */
-.users-header { animation: fadeSlideUp 0.35s ease both; }
+.users-header { animation: fadeSlideUp 0.35s ease both; flex-shrink: 0; }
 
 .users-title {
   font-size: 26px; font-weight: 800; color: var(--text-1);
@@ -41,14 +50,12 @@
 /* Toolbar */
 .users-toolbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  animation: fadeSlideUp 0.38s ease both;
+  animation: fadeSlideUp 0.38s ease both; flex-shrink: 0;
 }
 
 .users-toolbar-left { display: flex; align-items: center; gap: 10px; }
 
-.filter-select-wrap {
-  position: relative;
-}
+.filter-select-wrap { position: relative; }
 
 .filter-select {
   padding: 8px 32px 8px 14px; border: 1.5px solid var(--border-md);
@@ -96,12 +103,14 @@
 
 .create-user-btn:hover { box-shadow: 0 6px 18px rgba(192,57,43,0.42); transform: translateY(-1px); }
 
-/* Table */
+/* Table Content Card Box Layout Container */
 .users-table-wrap {
   background: var(--card); border: 1.5px solid var(--border-md);
   border-radius: var(--radius); overflow: hidden;
   box-shadow: var(--shadow); animation: fadeSlideUp 0.42s ease both;
   display: flex; flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .users-table {
@@ -119,13 +128,14 @@
   user-select: none;
 }
 
-.users-table .u-col-check  { width: 44px; text-align: center; }
-.users-table .u-col-name   { width: 25%; }
+/* ═══ PERCENTAGE CODING COLUMNS MATRIX ═══ */
+.users-table .u-col-check    { width: 5%; text-align: center; }
+.users-table .u-col-name     { width: 25%; }
 .users-table .u-col-username { width: 18%; }
-.users-table .u-col-title  { width: 16%; }
-.users-table .u-col-email  { width: 24%; }
-.users-table .u-col-active { width: 10%; text-align: center; }
-.users-table .u-col-action { width: 48px; text-align: center; }
+.users-table .u-col-title    { width: 16%; }
+.users-table .u-col-email    { width: 22%; }
+.users-table .u-col-active   { width: 9%; text-align: center; }
+.users-table .u-col-action   { width: 5%; text-align: center; }
 
 .u-row {
   border-bottom: 1px solid var(--border);
@@ -135,15 +145,21 @@
 .u-row:last-child { border-bottom: none; }
 .u-row:hover { background: #f8faff; }
 
-.users-table tbody td { padding: 13px 16px; vertical-align: middle; }
+.users-table tbody td { 
+  padding: 8px 16px; /* Tightens padding to avoid text overflow leaks */
+  vertical-align: middle; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .u-name-cell { display: flex; align-items: center; gap: 10px; }
 
 .u-avatar {
-  width: 34px; height: 34px; min-width: 34px;
+  width: 30px; height: 30px; min-width: 30px;
   border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font); font-size: 12px; font-weight: 800;
+  font-family: var(--font); font-size: 11px; font-weight: 800;
   color: #fff; flex-shrink: 0;
 }
 
@@ -156,6 +172,11 @@
   padding: 3px 10px; border-radius: 20px;
   font-size: 11.5px; font-weight: 700;
 }
+.u-role-badge.admin    { background: #fdecea; color: #c0392b; }
+.u-role-badge.manager  { background: #fef3c7; color: #b45309; }
+.u-role-badge.employee { background: #e0f2fe; color: #0369a1; }
+.u-role-badge.client   { background: #dcf5e9; color: #0a7c42; }
+.u-role-badge.hr       { background: #f3e8ff; color: #6b21a8; }
 
 .u-email {
   font-size: 13px; font-weight: 500; color: var(--text-2);

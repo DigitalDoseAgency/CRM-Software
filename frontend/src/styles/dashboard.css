@@ -683,14 +683,15 @@ button {
 
 .meeting-card {
   flex: 1;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #fff5f2; /* Light pinkish/red tint */
+  border: 1px solid #ffe5db; /* Matching light border */
   border-radius: var(--radius-sm);
   padding: 11px 14px;
   transition: box-shadow var(--transition), transform var(--transition);
 }
 
 .meeting-card:hover {
+  background: #ffebe4; /* Slightly darker on hover */
   box-shadow: var(--shadow-md);
   transform: translateX(3px);
 }

@@ -3,17 +3,17 @@
 :root {
   --red: #8b2e21;
   --red-dark: #6e241a;
-  --red-light: #fdf2f1; /* Refined for better contrast */
+  --red-light: #fdf2f1; 
   --red-border: #f1d5d2;
-  --blue: #2563eb; /* Modernized blue */
+  --blue: #2563eb; 
   --blue-light: #eff6ff;
   --blue-border: #3b82f6;
   --white: #ffffff;
-  --bg: #f8fafc; /* Lighter, cleaner background */
+  --bg: #f8fafc; 
   --card-bg: #ffffff;
   --border: #e2e8f0;
   --border-input: #cbd5e1;
-  --text: #0f172a; /* Darker for better readability */
+  --text: #0f172a; 
   --text-muted: #64748b;
   --text-soft: #94a3b8;
   --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -26,14 +26,12 @@
   --font-display: 'Bricolage Grotesque', sans-serif;
 }
 
-/* ══════════════════════════════════════════
-   REFINED MODAL SYSTEM
-══════════════════════════════════════════ */
+/* ═══ MODERN BACKDROP OVERLAY SYSTEM ═══ */
 .nc-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5); /* Darker overlay */
-  backdrop-filter: blur(4px); /* Modern blur effect */
+  background: rgba(15, 23, 42, 0.5); 
+  backdrop-filter: blur(4px); 
   display: flex;
   align-items: center;
   justify-content: center;
@@ -45,7 +43,7 @@
 .nc-panel {
   background: var(--white);
   border: 1px solid var(--border);
-  border-top: 4px solid var(--blue); /* Accent top border instead of full blue */
+  border-top: 4px solid var(--blue); 
   border-radius: var(--radius);
   width: 100%;
   max-width: 680px;
@@ -54,9 +52,7 @@
   flex-direction: column;
 }
 
-/* ══════════════════════════════════════════
-   INPUTS & SELECTS
-══════════════════════════════════════════ */
+/* Form inputs controllers definitions */
 .nc-input, .nc-select {
   background: var(--white);
   border: 1px solid var(--border-input);
@@ -65,22 +61,16 @@
   color: var(--text);
   border-radius: var(--radius-sm);
   transition: var(--transition);
-}
-
-.nc-input:hover, .nc-select:hover {
-  border-color: var(--text-soft);
-}
-
-.nc-input:focus, .nc-select:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 4px var(--blue-light);
   outline: none;
 }
+.nc-input:hover, .nc-select:hover { border-color: var(--text-soft); }
+.nc-input:focus, .nc-select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-light); }
 
-/* Fix for the X button in Account selection */
+/* Field clearance wrapper tags selectors */
+.nc-account-wrap { position: relative; display: flex; align-items: center; width: 100%; }
 .nc-account-wrap .nc-clear-btn {
   position: absolute;
-  right: 32px; /* Positioned before the chevron */
+  right: 32px; 
   background: var(--bg);
   color: var(--text-muted);
   border-radius: 50%;
@@ -91,82 +81,35 @@
   justify-content: center;
   font-size: 10px;
   cursor: pointer;
-  pointer-events: auto; /* Make it clickable */
+  pointer-events: auto; 
   transition: var(--transition);
+  border: none;
 }
+.nc-account-wrap .nc-clear-btn:hover { background: var(--red-light); color: var(--red); }
 
-.nc-account-wrap .nc-clear-btn:hover {
-  background: var(--red-light);
-  color: var(--red);
-}
-
-/* ══════════════════════════════════════════
-   THE EDITOR (Gmail-style)
-══════════════════════════════════════════ */
+/* Gmail Editor Simulation UI Block */
 .nc-editor-wrap {
   border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   transition: var(--transition);
+  display: flex;
+  flex-direction: column;
 }
+.nc-editor-wrap:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-light); }
+.nc-editor-toolbar { background: #fcfdfe; padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
 
-.nc-editor-wrap:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 4px var(--blue-light);
-}
+/* Control buttons style labels */
+.nc-save-btn { background: var(--red); color: var(--white); border: none; padding: 10px 24px; font-weight: 600; border-radius: var(--radius-sm); box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); cursor: pointer; transition: var(--transition); }
+.nc-save-btn:hover { background: var(--red-dark); }
+.nc-save-btn:active { transform: scale(0.98); }
+.nc-cancel-btn { font-weight: 500; border: 1px solid var(--border); background: transparent; padding: 10px 20px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: var(--text); }
+.nc-cancel-btn:hover { background: var(--bg); }
 
-.nc-editor-toolbar {
-  background: #fcfdfe;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-/* ══════════════════════════════════════════
-   BUTTONS
-══════════════════════════════════════════ */
-.nc-save-btn {
-  background: var(--red);
-  padding: 10px 24px;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-}
-
-.nc-save-btn:active {
-  transform: scale(0.98);
-}
-
-.nc-cancel-btn {
-  font-weight: 500;
-  border: 1px solid var(--border);
-}
-
-.nc-cancel-btn:hover {
-  background: var(--bg);
-}
-
-/* ══════════════════════════════════════════
-   TABLE & BADGES
-══════════════════════════════════════════ */
-.badge {
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 20px;
-  display: inline-flex;
-  align-items: center;
-}
-
+/* Inner text and badge matrices components */
+.badge { padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 20px; display: inline-flex; align-items: center; }
 .badge-new { background: #dcfce7; color: #166534; }
 .badge-pending { background: #fef9c3; color: #854d0e; }
 .badge-urgent { background: #fee2e2; color: #991b1b; }
 
-/* ══════════════════════════════════════════
-   UTILITIES
-══════════════════════════════════════════ */
-.cd-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.cd-card:hover {
-  box-shadow: var(--shadow-md);
-}
+.cd-card { transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: var(--shadow); background: var(--white); border-radius: var(--radius); }
+.cd-card:hover { box-shadow: var(--shadow-md); }

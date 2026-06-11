@@ -12,7 +12,7 @@ meetings_bp = Blueprint("meetings", __name__)
 
 
 def _resolve(ids_raw, model, name_fields):
-    """Resolve list of IDs to [{id, name}] objects — supports both int and UUID string IDs"""
+    """Resolve list of IDs to [{id, name}] objects — safely skips raw email addresses or text logs"""
     if not ids_raw:
         return []
 
@@ -36,27 +36,58 @@ def _resolve(ids_raw, model, name_fields):
     if not ids:
         return []
 
-    # Try int query first (for integer PKs), fall back to string (for UUIDs)
-    try:
-        int_ids = [int(i) for i in ids]
-        rows = model.query.filter(model.id.in_(int_ids)).all()
-    except (ValueError, TypeError):
-        rows = model.query.filter(model.id.in_(ids)).all()
+    valid_db_ids = []
+    text_fallbacks = []
 
-    result = []
-    for row in rows:
-        display = None
-        for field in name_fields:
-            display = getattr(row, field, None)
-            if display:
-                break
-        result.append({"id": str(row.id), "name": display or f"#{row.id}"})
+    # Filter out email addresses or non-numeric/non-UUID textual descriptions before hitting Postgres
+    for i in ids:
+        if "@" in i or "." in i:
+            text_fallbacks.append({"id": i, "name": i})
+        else:
+            valid_db_ids.append(i)
+
+    result = list(text_fallbacks)
+    if not valid_db_ids:
+        return result
+
+    # Try integer lookups first, fallback to string matching safely
+    try:
+        try:
+            int_ids = [int(x) for x in valid_db_ids]
+            rows = model.query.filter(model.id.in_(int_ids)).all()
+        except (ValueError, TypeError):
+            rows = model.query.filter(model.id.in_(valid_db_ids)).all()
+
+        for row in rows:
+            display = None
+            for field in name_fields:
+                display = getattr(row, field, None)
+                if display:
+                    break
+            result.append({"id": str(row.id), "name": display or f"#{row.id}"})
+    except Exception as e:
+        print(f"Skipping database resolve matching fallback for error: {e}")
+        for remaining_id in valid_db_ids:
+            result.append({"id": remaining_id, "name": remaining_id})
+
     return result
 
 
 def _enrich(meeting):
-    """Add resolved attendee names to meeting dict"""
-    data = meeting.to_dict()
+    """Add resolved attendee names and explicit string transformations to prevent UI rendering dropouts"""
+    if hasattr(meeting, "to_dict"):
+        data = meeting.to_dict()
+    else:
+        data = {c.name: getattr(meeting, c.name) for c in meeting.__table__.columns}
+
+    # Format date fallbacks directly to match what the frontend expects
+    if meeting.meeting_time:
+        try:
+            data["date_start"] = meeting.meeting_time.strftime("%Y-%m-%d")
+            data["time_start"] = meeting.meeting_time.strftime("%H:%M")
+        except Exception:
+            pass
+
     data["attendees_users"] = _resolve(
         data.get("attendees_users"), User,
         ["fullname", "full_name", "username", "name"],
@@ -82,7 +113,7 @@ def _user_is_attendee(meeting, user_id):
 
 
 def _can_access_meeting(meeting, user_id):
-    """Meeting is visible if user is creator, assigned user, or attendee."""
+    """Meeting visibility authorization loop rule blocks"""
     if not meeting:
         return False
     if str(meeting.user_id) == str(user_id):
@@ -100,12 +131,22 @@ def _can_access_meeting(meeting, user_id):
 def get_meetings():
     try:
         user_id = get_jwt_identity()
-        all_meetings = Meeting.query.order_by(Meeting.created_at.desc()).all()
+        
+        current_user = User.query.get(user_id)
+        user_role = str(getattr(current_user, "role", "employee")).lower()
 
+        all_meetings = Meeting.query.order_by(Meeting.id.desc()).all()
         my = []
-        for m in all_meetings:
-            if _can_access_meeting(m, user_id):
+
+        # Admin or HR roles bypass isolation filters and get to view the complete schedule grid
+        if user_role in ["admin", "hr", "superadmin"]:
+            for m in all_meetings:
                 my.append(_enrich(m))
+        else:
+            # Standard restrictive sorting for employee profile permissions
+            for m in all_meetings:
+                if _can_access_meeting(m, user_id):
+                    my.append(_enrich(m))
 
         return jsonify(my), 200
     except Exception as e:
@@ -115,7 +156,6 @@ def get_meetings():
 
 
 # ── MY meetings — Dashboard sidebar & Calendar ──
-# ⚠️ MUST be before /meetings/<int:meeting_id>
 @meetings_bp.route("/meetings/my", methods=["GET"])
 @jwt_required()
 def get_my_meetings():
@@ -127,8 +167,13 @@ def get_my_meetings():
 def get_meeting(meeting_id):
     user_id = get_jwt_identity()
     m = Meeting.query.get_or_404(meeting_id)
-    if not _can_access_meeting(m, user_id):
+    
+    current_user = User.query.get(user_id)
+    user_role = str(getattr(current_user, "role", "employee")).lower()
+
+    if user_role not in ["admin", "hr"] and not _can_access_meeting(m, user_id):
         return jsonify({"error": "Meeting not found"}), 404
+        
     return jsonify(_enrich(m)), 200
 
 
@@ -138,14 +183,6 @@ def create_meeting():
     try:
         user_id = get_jwt_identity()
         data    = request.get_json()
-
-        # ── DEBUG: remove after confirming it works ──
-        print("=== ATTENDEES DEBUG ===")
-        print("attendees_users:",         data.get("attendees_users"))
-        print("attendees_contacts:",      data.get("attendees_contacts"))
-        print("attendees_leads:",         data.get("attendees_leads"))
-        print("attendees_opportunities:", data.get("attendees_opportunities"))
-        print("======================")
 
         if not data.get("title"):
             return jsonify({"error": "Name is required"}), 400
@@ -170,11 +207,10 @@ def create_meeting():
             teams            = data.get("teams", ""),
         )
 
-        # These now handle {id, name} dicts, plain IDs, and UUID strings
-        m.set_attendees_users(data.get("attendees_users", []))
-        m.set_attendees_contacts(data.get("attendees_contacts", []))
-        m.set_attendees_leads(data.get("attendees_leads", []))
-        m.set_attendees_opportunities(data.get("attendees_opportunities", []))
+        if hasattr(m, 'set_attendees_users'): m.set_attendees_users(data.get("attendees_users", []))
+        if hasattr(m, 'set_attendees_contacts'): m.set_attendees_contacts(data.get("attendees_contacts", []))
+        if hasattr(m, 'set_attendees_leads'): m.set_attendees_leads(data.get("attendees_leads", []))
+        if hasattr(m, 'set_attendees_opportunities'): m.set_attendees_opportunities(data.get("attendees_opportunities", []))
 
         try:
             if data.get("date_start") and data.get("time_start"):
@@ -200,7 +236,11 @@ def update_meeting(meeting_id):
     try:
         user_id = get_jwt_identity()
         m = Meeting.query.get_or_404(meeting_id)
-        if str(m.user_id) != str(user_id):
+        
+        current_user = User.query.get(user_id)
+        user_role = str(getattr(current_user, "role", "employee")).lower()
+
+        if user_role not in ["admin", "hr"] and str(m.user_id) != str(user_id):
             return jsonify({"error": "Unauthorized"}), 403
 
         data = request.get_json()
@@ -214,10 +254,10 @@ def update_meeting(meeting_id):
             if field in data:
                 setattr(m, field, data[field])
 
-        if "attendees_users"         in data: m.set_attendees_users(data["attendees_users"])
-        if "attendees_contacts"      in data: m.set_attendees_contacts(data["attendees_contacts"])
-        if "attendees_leads"         in data: m.set_attendees_leads(data["attendees_leads"])
-        if "attendees_opportunities" in data: m.set_attendees_opportunities(data["attendees_opportunities"])
+        if "attendees_users" in data and hasattr(m, 'set_attendees_users'): m.set_attendees_users(data["attendees_users"])
+        if "attendees_contacts" in data and hasattr(m, 'set_attendees_contacts'): m.set_attendees_contacts(data["attendees_contacts"])
+        if "attendees_leads" in data and hasattr(m, 'set_attendees_leads'): m.set_attendees_leads(data["attendees_leads"])
+        if "attendees_opportunities" in data and hasattr(m, 'set_attendees_opportunities'): m.set_attendees_opportunities(data["attendees_opportunities"])
 
         try:
             if m.date_start and m.time_start:
@@ -242,8 +282,13 @@ def delete_meeting(meeting_id):
     try:
         user_id = get_jwt_identity()
         m = Meeting.query.get_or_404(meeting_id)
-        if str(m.user_id) != str(user_id):
+        
+        current_user = User.query.get(user_id)
+        user_role = str(getattr(current_user, "role", "employee")).lower()
+
+        if user_role not in ["admin", "hr"] and str(m.user_id) != str(user_id):
             return jsonify({"error": "Unauthorized"}), 403
+            
         db.session.delete(m)
         db.session.commit()
         return jsonify({"message": "Meeting deleted"}), 200

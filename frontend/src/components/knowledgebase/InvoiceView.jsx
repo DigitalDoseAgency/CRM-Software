@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getArticle } from "../../api/knowledgebase";
+import "../../styles/KnowledgeBase.css";
 
 const InvoiceView = () => {
   const { id } = useParams();
@@ -9,37 +10,45 @@ const InvoiceView = () => {
 
   useEffect(() => {
     const load = async () => {
-      const data = await getArticle(id);
-      setArticle(data);
+      try {
+        const data = await getArticle(id);
+        setArticle(data);
+      } catch (err) { console.error(err); }
     };
     load();
   }, [id]);
 
-  if (!article) return <div style={{ padding: 20 }}>Loading...</div>;
+  if (!article) return <div style={{ padding: 24 }}>Loading...</div>;
 
   return (
     <div className="kb-view">
-      <div className="kb-topbar">
-        <h2>Knowledge Base &gt; Invoice</h2>
-        <button onClick={() => navigate(`/knowledge-base/edit/${id}`)}>
+      {/* Breadcrumb Navigation - mimicking Accounts page */}
+      <div className="kb-breadcrumb" onClick={() => navigate("/knowledge-base")}>
+        &lt; Knowledge Base
+      </div>
+
+      <div className="na-header">
+        <h2>{article.name}</h2>
+        <button className="na-back" onClick={() => navigate(`/knowledge-base/edit/${id}`)}>
           Edit
         </button>
       </div>
 
-      <div className="kb-summary">
-        <div>Name: {article.name}</div>
-        <div>Category: {article.category}</div>
-        <div>Publish Date: {article.published_date}</div>
-        <div>Language: {article.language}</div>
-        <div>Portals: {article.portals}</div>
-        <div>Status: {article.status}</div>
-        <div>Expiration Date: {article.expiration_date}</div>
+      <div className="kb-summary-card">
+        <div className="kb-summary-grid">
+          <div className="kb-summary-item"><label>Status</label><div>{article.status}</div></div>
+          <div className="kb-summary-item"><label>Language</label><div>{article.language}</div></div>
+          <div className="kb-summary-item"><label>Publish Date</label><div>{article.publish_date}</div></div>
+          <div className="kb-summary-item"><label>Categories</label><div>{article.categories?.map(c => c.name).join(", ") || "-"}</div></div>
+          <div className="kb-summary-item"><label>Portals</label><div>{article.portals?.map(p => p.name).join(", ") || "-"}</div></div>
+          <div className="kb-summary-item"><label>Assigned To</label><div>{article.assigned_user?.name || "Unassigned"}</div></div>
+        </div>
       </div>
 
-      <div
-        className="kb-content"
-        dangerouslySetInnerHTML={{ __html: article.content }}
-      />
+      <div className="kb-summary-card">
+        <div className="na-card-title">Content</div>
+        <div className="kb-content" dangerouslySetInnerHTML={{ __html: article.content }} />
+      </div>
     </div>
   );
 };

@@ -7,41 +7,62 @@ from models.user import User
 calls_bp = Blueprint("calls", __name__)
 
 
-def _ensure_owner(call, user_id):
-    return call and str(call.user_id) == str(user_id)
-
-
-def _matches_current_user(record_assigned_user, user):
-    if not record_assigned_user or not user:
+def _can_access_call(call, user_id, user_role, current_user):
+    """Bypasses row filters if the active account holds elevated admin/hr rights"""
+    if not call:
         return False
-    assigned = str(record_assigned_user).strip().lower()
-    return assigned in {
-        str(user.username).strip().lower(),
-        str(user.fullname).strip().lower(),
-    }
+    
+    # 🌟 Administrative role permission bypass check
+    if str(user_role).lower() in ["admin", "hr", "superadmin"]:
+        return True
+        
+    # Standard employee constraints fallback logic
+    if str(call.user_id) == str(user_id):
+        return True
+        
+    if call.assigned_user and current_user:
+        assigned = str(call.assigned_user).strip().lower()
+        if assigned in {str(current_user.username).strip().lower(), str(current_user.fullname).strip().lower()}:
+            return True
+            
+    return False
 
 
 @calls_bp.route("/calls", methods=["GET"])
 @calls_bp.route("/calls/my", methods=["GET"])
 @jwt_required()
 def get_calls():
-    user_id = get_jwt_identity()
-    current_user = User.query.get(user_id)
-    calls = Call.query.order_by(Call.created_at.desc()).all()
-    calls = [
-        c for c in calls
-        if str(c.user_id) == str(user_id) or _matches_current_user(c.assigned_user, current_user)
-    ]
-    return jsonify([c.to_dict() for c in calls]), 200
+    try:
+        user_id = get_jwt_identity()
+        current_user = User.query.get(user_id)
+        
+        # Read the explicit role key parameters to verify profile privileges
+        user_role = str(getattr(current_user, "role", "employee")).lower()
+        
+        all_calls = Call.query.order_by(Call.created_at.desc()).all()
+        accessible_calls = []
+        
+        for c in all_calls:
+            if _can_access_call(c, user_id, user_role, current_user):
+                accessible_calls.append(c.to_dict())
+                
+        return jsonify(accessible_calls), 200
+    except Exception as e:
+        return jsonify({"error": f"Failed to fetch records: {str(e)}"}), 500
 
 
 @calls_bp.route("/calls/<call_id>", methods=["GET"])
 @jwt_required()
 def get_call(call_id):
     user_id = get_jwt_identity()
-    call = Call.query.get_or_404(call_id)
-    if not _ensure_owner(call, user_id):
+    current_user = User.query.get(user_id)
+    user_role = str(getattr(current_user, "role", "employee")).lower()
+    
+    call = Call.query.get_or_404(str(call_id))
+    
+    if not _can_access_call(call, user_id, user_role, current_user):
         return jsonify({"error": "Not found"}), 404
+        
     return jsonify(call.to_dict()), 200
 
 
@@ -81,9 +102,14 @@ def create_call():
 @jwt_required()
 def update_call(call_id):
     user_id = get_jwt_identity()
-    call = Call.query.get_or_404(call_id)
-    if not _ensure_owner(call, user_id):
+    current_user = User.query.get(user_id)
+    user_role = str(getattr(current_user, "role", "employee")).lower()
+    
+    call = Call.query.get_or_404(str(call_id))
+    
+    if str(user_role).lower() not in ["admin", "hr"] and str(call.user_id) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403
+        
     data = request.get_json()
     for field in [
         "name", "status", "direction", "date_start", "date_end",
@@ -93,6 +119,7 @@ def update_call(call_id):
     ]:
         if field in data:
             setattr(call, field, data[field])
+            
     db.session.commit()
     return jsonify(call.to_dict()), 200
 
@@ -101,9 +128,14 @@ def update_call(call_id):
 @jwt_required()
 def delete_call(call_id):
     user_id = get_jwt_identity()
-    call = Call.query.get_or_404(call_id)
-    if not _ensure_owner(call, user_id):
+    current_user = User.query.get(user_id)
+    user_role = str(getattr(current_user, "role", "employee")).lower()
+    
+    call = Call.query.get_or_404(str(call_id))
+    
+    if str(user_role).lower() not in ["admin", "hr"] and str(call.user_id) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403
+        
     db.session.delete(call)
     db.session.commit()
     return jsonify({"message": "Call deleted"}), 200

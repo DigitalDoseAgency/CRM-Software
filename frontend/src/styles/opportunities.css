@@ -27,7 +27,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── Opportunities Page ── */
+/* ── Opportunities Main Container Layout ── */
 .opp-page {
   font-family: var(--font-body);
   background: var(--bg);
@@ -78,7 +78,7 @@
   letter-spacing: -0.5px;
 }
 
-/* ── Toolbar ── */
+/* ── Module Shared Toolbar ── */
 .opp-toolbar {
   display: flex;
   align-items: center;
@@ -116,7 +116,7 @@
   color: var(--text);
   background: var(--bg);
   outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
 }
 
 .search-box::placeholder { color: var(--text-muted); font-weight: 400; }
@@ -186,7 +186,172 @@
 .add-btn:hover::before { left: 140%; }
 .add-btn:hover { box-shadow: 0 6px 18px rgba(192,57,43,0.40); transform: translateY(-1px); }
 
-/* ── Table Wrapper ── */
+/* ── KANBAN PIPELINE BOARD ARCHITECTURE (FIXED TO SCREEN, NO HORIZONTAL SCROLL) ── */
+.kanban-board-container {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  width: 100%;
+  overflow-x: hidden;
+  align-items: flex-start;
+  padding-bottom: 10px;
+  min-height: 0;
+  animation: fadeSlideUp 0.45s 0.12s ease both;
+}
+
+.kanban-board-container::-webkit-scrollbar { height: 0px; }
+
+.kanban-column-wrapper {
+  flex: 1;
+  min-width: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 220px);
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+}
+
+.kanban-stage-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  border-top-left-radius: calc(var(--radius) - 1px);
+  border-top-right-radius: calc(var(--radius) - 1px);
+}
+
+.kanban-stage-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.kanban-stage-title-text {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kanban-stage-badge-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 20px;
+}
+
+.kanban-stage-revenue-sum {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.kanban-cards-stack-list {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  flex: 1;
+  background: #fdfdfd;
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+.kanban-cards-stack-list::-webkit-scrollbar { width: 4px; }
+.kanban-cards-stack-list::-webkit-scrollbar-track { background: transparent; }
+.kanban-cards-stack-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.kanban-deal-card-item {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.kanban-deal-card-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--red-border);
+  box-shadow: var(--shadow);
+}
+
+.kanban-card-deal-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: #2563eb;
+  margin-bottom: 6px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kanban-card-deal-title:hover {
+  color: var(--red);
+}
+
+.kanban-card-deal-amount-label {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+/* ── VISUAL BUG FIX: PERFECT INDEPENDENT BLOCK ROW LAYOUTS ── */
+.kanban-card-footer-meta-row {
+  display: flex;
+  flex-direction: column;     /* Strictly stack elements to save column layout spaces */
+  gap: 6px;
+  align-items: stretch;
+  margin-top: 8px;
+  font-size: 11px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.kanban-card-account-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kanban-account-indicator-dot {
+  width: 5px;
+  height: 5px;
+  background-color: var(--red);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.kanban-card-date-stamp {
+  font-weight: 600;
+  color: var(--text-soft);
+  font-size: 10.5px;
+  text-align: right;          /* Clean block justification to the outer right edge */
+  width: 100%;
+  margin-top: 0px;            /* 🛑 FIXED: Completely removed negative margins to block overlaps forever */
+}
+
+/* ── Legacy Table View Elements (Kept safe for fallbacks & loading views) ── */
 .table-wrapper {
   background: var(--card-bg);
   border: 1px solid var(--border);
@@ -200,7 +365,6 @@
   flex-direction: column;
 }
 
-/* ── Table ── */
 .opp-table {
   width: 100%;
   border-collapse: collapse;
@@ -362,10 +526,7 @@
   animation: spin 0.7s linear infinite;
 }
 
-/* ═══════════════════════════════════════════
-   CREATE OPPORTUNITY
-═══════════════════════════════════════════ */
-
+/* ── CREATE OPPORTUNITY ── */
 .co-page {
   font-family: var(--font-body);
   background: var(--bg);
@@ -488,7 +649,7 @@
 .co-toolbar-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 12px; color: var(--text-muted); user-select: none; transition: background var(--transition); }
 .co-toolbar-btn:hover { background: var(--bg); }
 .co-toolbar-font { font-size: 12px; font-weight: 600; color: var(--red); padding: 0 6px; cursor: pointer; }
-.co-toolbar-sep  { width: 1px; height: 14px; background: var(--border); margin: 0 2px; }
+.co-toolbar-sep   { width: 1px; height: 14px; background: var(--border); margin: 0 2px; }
 .co-bold         { font-weight: 800; color: var(--text); }
 .co-italic       { font-style: italic; }
 .co-underline    { text-decoration: underline; }
@@ -555,6 +716,7 @@
   font-weight: 700;
   cursor: pointer;
   overflow: hidden;
+  white-space: nowrap;
   box-shadow: 0 3px 12px rgba(192,57,43,0.28);
   transition: box-shadow var(--transition), transform var(--transition);
 }
@@ -573,10 +735,7 @@
 .co-save-btn:hover    { box-shadow: 0 6px 18px rgba(192,57,43,0.40); transform: translateY(-1px); }
 .co-save-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; box-shadow: none; }
 
-/* ═══════════════════════════════════════════
-   OPPORTUNITY DETAIL
-═══════════════════════════════════════════ */
-
+/* ── OPPORTUNITY DETAIL ── */
 .od-page {
   font-family: var(--font-body);
   background: var(--bg);
@@ -724,8 +883,20 @@
   font-family: var(--font-body); font-size: 13px; font-weight: 700; cursor: pointer;
 }
 
+/* ── Media Queries & Layout Breakpoints ── */
 @media (max-width: 900px) {
   .od-content { grid-template-columns: 1fr; }
   .od-grid    { grid-template-columns: 1fr; }
   .co-row     { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .kanban-board-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .kanban-column-wrapper {
+    max-width: none;
+    max-height: 400px;
+  }
 }
