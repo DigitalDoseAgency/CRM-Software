@@ -10,23 +10,31 @@ import LeaveCreateModal from '../components/leaves/LeaveCreateModal';
 import LeavesUserView from '../components/leaves/LeavesUserView';
 import '../styles/leaves.css';
 
+const PageLoader = ({ name }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '50px' }}>
+    <div style={{ 
+      width: '40px', height: '40px', border: '4px solid #f3f3f3', 
+      borderTop: '4px solid #c0392b', borderRadius: '50%', 
+      animation: 'spin 1s linear infinite' 
+    }}></div>
+    <p style={{ marginTop: '12px', fontSize: '14px', fontWeight: '600', color: '#6b7280' }}>Loading {name}...</p>
+    <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
+  </div>
+);
+
 const LeavesPage = () => {
   const [leavesData, setLeavesData] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // Toolbar States
   const [viewMode, setViewMode] = useState('table'); 
   const [searchTerm, setSearchTerm] = useState('');
   
-  //  NEW: Date Filtering States
   const [dateRange, setDateRange] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
   const [showAddModal, setShowAddModal] = useState(false);
 
-
-  // Modal States
   const [viewingLeave, setViewingLeave] = useState(null);
   const [editingLeave, setEditingLeave] = useState(null);
 
@@ -46,22 +54,18 @@ const LeavesPage = () => {
     }
   };
 
-  // --- FILTERING LOGIC ---
   const parseDate = (dateStr) => {
     if (!dateStr) return new Date(0);
     const parts = dateStr.split('-');
-    // Assuming backend sends DD-MM-YYYY
     if (parts.length === 3) return new Date(`${parts[2]}-${parts[1]}-${parts[0]}T00:00:00`);
     return new Date(dateStr);
   };
 
   const filteredLeaves = leavesData.filter(leave => {
-    // 1. Text Search Filter
     const matchesSearch = !searchTerm || 
       leave.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
       leave.type?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    // 2. Date Range Filter
     let matchesDate = true;
     if (dateRange && leave.date) {
       const lDate = parseDate(leave.date);
@@ -105,13 +109,11 @@ const LeavesPage = () => {
     return matchesSearch && matchesDate;
   });
 
-  // --- Action Handlers ---
-  
   const handleCreateSave = async (newLeaveData) => {
     try {
       await createLeave(newLeaveData);
-      setShowAddModal(false); // Close the modal
-      fetchLeaves(); // Refresh the table automatically
+      setShowAddModal(false); 
+      fetchLeaves(); 
     } catch (err) {
       console.error("Failed to create leave", err);
     }
@@ -147,7 +149,7 @@ const LeavesPage = () => {
       />
       
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px' }}>Loading...</div>
+        <PageLoader name="Leaves" />
       ) : (
         <>
           {viewMode === 'table' && (
@@ -161,8 +163,8 @@ const LeavesPage = () => {
              <LeavesCalendar data={filteredLeaves} onLeaveClick={setViewingLeave} />
           )}
           {viewMode === 'user' && (
-   <LeavesUserView />
-)}
+             <LeavesUserView />
+          )}
         </>
       )}
 

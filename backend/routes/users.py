@@ -18,26 +18,26 @@ def get_users():
         if account and account.user_id:
             user = User.query.get(account.user_id)
             return jsonify([{
-                    "id":         user.id,
-                    "fullname":   user.fullname,
-                    "username":   user.username,
-                    "email":      user.email,
-                    "role":       user.role,
-                    "phone":      user.phone,
-                    "is_active":  True,
+                    "id":        user.id,
+                    "fullname":  user.fullname,
+                    "username":  user.username,
+                    "email":     user.email,
+                    "role":      user.role,
+                    "phone":     user.phone,
+                    "is_active": True,
                     "created_at": str(user.created_at),
                     }]) if user else jsonify([])
         return jsonify([])
     
     users = User.query.order_by(User.fullname).all()
     return jsonify([{
-        "id":         u.id,
-        "fullname":   u.fullname,
-        "username":   u.username,
-        "email":      u.email,
-        "role":       u.role,
-        "phone":      u.phone,
-        "is_active":  True,
+        "id":        u.id,
+        "fullname":  u.fullname,
+        "username":  u.username,
+        "email":     u.email,
+        "role":      u.role,
+        "phone":     u.phone,
+        "is_active": True,
         "created_at": str(u.created_at),
     } for u in users]), 200
 
@@ -48,13 +48,13 @@ def get_users():
 def get_user(user_id):
     user = User.query.get_or_404(user_id)
     return jsonify({
-        "id":         user.id,
-        "fullname":   user.fullname,
-        "username":   user.username,
-        "email":      user.email,
-        "role":       user.role,
-        "phone":      user.phone,
-        "is_active":  True,
+        "id":        user.id,
+        "fullname":  user.fullname,
+        "username":  user.username,
+        "email":     user.email,
+        "role":      user.role,
+        "phone":     user.phone,
+        "is_active": True,
         "created_at": str(user.created_at),
     }), 200
 
@@ -129,20 +129,20 @@ def delete_user(user_id):
 @users_bp.route("/users/employees", methods=["GET"])
 @jwt_required()
 def get_employees():
-    # OPTION A: If you want ALL internal staff (Employees, Managers, Admins)
-    # Just grab everyone who isn't a 'client' or 'customer'
-    users = User.query.filter(User.role.ilike('employee')).order_by(User.fullname).all()
+    # 🌟 FIXED: Removed .filter() to return ALL users
+    users = User.query.order_by(User.fullname).all()
 
     return jsonify([{
-        "id":         u.id,
-        "fullname":   u.fullname,
-        "username":   u.username,
-        "email":      u.email,
-        "role":       u.role,
-        "phone":      u.phone,
-        "status":     "Active", 
+        "id":        u.id,
+        "fullname":  u.fullname,
+        "username":  u.username,
+        "email":     u.email,
+        "role":      u.role,
+        "phone":     u.phone,
+        "status":    "Active", 
         "created_at": str(u.created_at),
     } for u in users]), 200
+
 @users_bp.route("/employees/profile", methods=["POST"])
 @jwt_required()
 def get_employee_profile():
@@ -180,3 +180,7 @@ def get_employee_profile():
             "leavesTaken": leaves_taken  
         }
     }), 200
+
+
+
+

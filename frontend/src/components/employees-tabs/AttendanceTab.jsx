@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { getAttendance, markAttendance } from '../../api/employees';
 import { Check, AlertCircle, X as XIcon, StarHalf, Plane, Star, Calendar } from 'lucide-react';
-
 import '../../styles/employee-tabs.css'; 
 
 const AttendanceTab = ({ employee }) => {
   const currentDate = new Date();
   const [year, setYear] = useState(currentDate.getFullYear().toString());
-  const [month, setMonth] = useState((currentDate.getMonth() + 1).toString()); // 1-12
+  const [month, setMonth] = useState((currentDate.getMonth() + 1).toString());
   const [attendanceData, setAttendanceData] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -20,17 +19,17 @@ const AttendanceTab = ({ employee }) => {
     { value: '11', label: 'November' }, { value: '12', label: 'December' }
   ];
 
-  // --- Fetch Live Data ---
   const fetchAttendance = async () => {
     if (!employee?.id) return;
     try {
       setLoading(true);
       const res = await getAttendance(employee.id, year, month);
-      
       const dataMap = {};
-      res.data.forEach(record => {
-        dataMap[record.date] = record.status; 
-      });
+      if (res.data && Array.isArray(res.data)) {
+        res.data.forEach(record => {
+          dataMap[record.date] = record.status; 
+        });
+      }
       setAttendanceData(dataMap);
     } catch (error) {
       console.error("Failed to fetch attendance:", error);
@@ -43,26 +42,14 @@ const AttendanceTab = ({ employee }) => {
     fetchAttendance();
   }, [employee, year, month]);
 
-  // --- Handle Marking Attendance ---
-  const handleMarkAttendance = async () => {
-    try {
-      await markAttendance(employee.id);
-      alert("Attendance marked successfully!");
-      fetchAttendance(); // Refresh the table
-    } catch (error) {
-      alert(error.response?.data?.error || "Failed to mark attendance.");
-    }
-  };
-
-  // --- Calendar Math Helpers ---
-  const getDaysInMonth = (year, month) => {
-    const numDays = new Date(year, month, 0).getDate();
+  const getDaysInMonth = (y, m) => {
+    const numDays = new Date(y, m, 0).getDate();
     const daysArray = [];
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     for (let i = 1; i <= numDays; i++) {
-      const dateObj = new Date(year, month - 1, i);
-      const formattedDate = `${year}-${month.padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
+      const dateObj = new Date(y, m - 1, i);
+      const formattedDate = `${y}-${m.padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
       daysArray.push({
         dayNumber: i,
         dayName: dayNames[dateObj.getDay()],
@@ -74,37 +61,16 @@ const AttendanceTab = ({ employee }) => {
 
   const daysInSelectedMonth = getDaysInMonth(year, month);
 
-  // --- Icon Mapper ---
-   const renderStatusIcon = (status) => {
+  const renderStatusIcon = (status) => {
     switch (status) {
-      case 'Present': 
-        return <Check size={16} color="#22c55e" strokeWidth={3} title="Present" />;
-      
-      case 'Late': 
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }} title="Late (But Present)">
-            <Check size={16} color="#22c55e" strokeWidth={3} />
-            <AlertCircle size={14} color="#eab308" />
-          </div>
-        );
-
-      case 'Absent': 
-        return <XIcon size={16} color="#94a3b8" strokeWidth={3} title="Absent" />;
-      
-      case 'Half Day': 
-        return <StarHalf size={14} color="#ef4444" title="Half Day" />;
-      
-      case 'On Leave': 
-        return <Plane size={14} color="#3b82f6" title="On Leave" />;
-      
-      case 'Holiday': 
-        return <Star size={14} color="#eab308" title="Holiday" />;
-      
-      case 'Day Off': 
-        return <Calendar size={14} color="#64748b" title="Day Off" />;
-      
-      default: 
-        return <span style={{ color: '#cbd5e1' }}>-</span>;
+      case 'Present': return <Check size={16} color="#22c55e" strokeWidth={3} title="Present" />;
+      case 'Late': return <div style={{display:'flex', alignItems:'center', justifyContent:'center', gap:'2px'}} title="Late"><Check size={16} color="#22c55e" strokeWidth={3} /><AlertCircle size={14} color="#eab308" /></div>;
+      case 'Absent': return <XIcon size={16} color="#94a3b8" strokeWidth={3} title="Absent" />;
+      case 'Half Day': return <StarHalf size={14} color="#ef4444" title="Half Day" />;
+      case 'On Leave': return <Plane size={14} color="#3b82f6" title="On Leave" />;
+      case 'Holiday': return <Star size={14} color="#eab308" title="Holiday" />;
+      case 'Day Off': return <Calendar size={14} color="#64748b" title="Day Off" />;
+      default: return <span style={{ color: '#e2e8f0' }}>-</span>;
     }
   };
 
@@ -116,70 +82,60 @@ const AttendanceTab = ({ employee }) => {
 
   return (
     <div className="attendance-tab-wrap">
-      {/* Filters */}
-      <div className="attendance-filters">
+      <div className="attendance-filters" style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
         <div className="filter-group">
-          <label>Year</label>
-          <select value={year} onChange={(e) => setYear(e.target.value)} className="emp-input">
+          <label style={{ display: 'block', fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>Year</label>
+          <select value={year} onChange={(e) => setYear(e.target.value)} className="emp-input" style={{ padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
             <option value="2026">2026</option>
             <option value="2025">2025</option>
           </select>
         </div>
         <div className="filter-group">
-          <label>Month</label>
-          <select value={month} onChange={(e) => setMonth(e.target.value)} className="emp-input">
-            {months.map(m => (
-              <option key={m.value} value={m.value}>{m.label}</option>
-            ))}
+          <label style={{ display: 'block', fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>Month</label>
+          <select value={month} onChange={(e) => setMonth(e.target.value)} className="emp-input" style={{ padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
+            {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
           </select>
         </div>
       </div>
 
-      {/* Calendar Card */}
-      <div className="attendance-card mt-24">
-        {/* Legend */}
-        <div className="attendance-legend">
+      <div className="attendance-card">
+        <div className="attendance-legend" style={{ fontSize: '12px', color: '#64748b', marginBottom: '16px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <strong>Note:</strong> 
-          <span>⭐ Holiday</span> | <span>📅 Day Off</span> | <span><span style={{color:'#22c55e'}}>✔️</span> Present</span> | 
-          <span><span style={{color:'#ef4444'}}>⭐</span> Half Day</span> | <span><span style={{color:'#eab308'}}>❗</span> Late</span> | 
-          <span><span style={{color:'#94a3b8'}}>✖️</span> Absent</span> | <span>✈️ On Leave</span>
+          <span>⭐ Holiday</span> | <span>📅 Day Off</span> | <span>✔️ Present</span> | 
+          <span>⭐ Half Day</span> | <span>❗ Late</span> | <span>✖️ Absent</span> | <span>✈️ On Leave</span>
         </div>
 
-        {/* Scrollable Table */}
-        <div className="attendance-table-wrap">
-          <table className="attendance-table">
+        <div className="attendance-table-wrap" style={{ overflowX: 'auto' }}>
+          <table className="attendance-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
             <thead>
               <tr>
-                <th className="sticky-col">Employee</th>
+                <th className="sticky-col" style={{ textAlign: 'left', padding: '12px', borderBottom: '1px solid #e2e8f0' }}>Employee</th>
                 {daysInSelectedMonth.map(day => (
-                  <th key={day.dayNumber}>
-                    <div className="day-num">{day.dayNumber}</div>
-                    <div className="day-name">{day.dayName}</div>
+                  <th key={day.fullDate} style={{ padding: '8px', borderBottom: '1px solid #e2e8f0', minWidth: '40px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600 }}>{day.dayNumber}</div>
+                    <div style={{ fontSize: '10px', color: '#94a3b8' }}>{day.dayName}</div>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="sticky-col">
-                  <div className="att-employee-info">
-                    <div className="dropdown-avatar fallback">
+                <td className="sticky-col" style={{ textAlign: 'left', padding: '12px', borderBottom: '1px solid #f1f5f9' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ width: '32px', height: '32px', background: '#e2e8f0', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
                       {getInitials(employee?.name || employee?.fullname)}
                     </div>
                     <div>
-                      <div className="att-emp-name">{employee?.name || employee?.fullname || 'Employee'}</div>
-                      <div className="att-emp-role">{employee?.role || employee?.designation || 'Staff'}</div>
+                      <div style={{ fontSize: '13px', fontWeight: 600 }}>{employee?.name || employee?.fullname}</div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>{employee?.role || 'Staff'}</div>
                     </div>
                   </div>
                 </td>
-                
-                {/* Render the status for every single day */}
                 {daysInSelectedMonth.map(day => (
-                  <td key={day.dayNumber}>
+                  <td key={day.fullDate} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     {loading ? '...' : renderStatusIcon(attendanceData[day.fullDate])}
                   </td>
                 ))}
-
               </tr>
             </tbody>
           </table>

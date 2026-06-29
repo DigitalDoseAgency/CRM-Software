@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import Dashboard from "./pages/Dashboard";
@@ -43,8 +43,17 @@ import LeavesPage from "./pages/Leaves";
 import AttendancePage from "./pages/Attendance";
 import HolidayPage from "./pages/Holidays";
 import Designations from "./pages/Designations";
-
+import ShiftRoster from "./pages/ShiftRoster";
+import AppreciationPage from "./pages/Appreciation";
+import PerformancePage from './pages/PerformancePage';
+import PayrollDetail from "./components/payroll/PayrollDetail";
+import RecruitmentPage from "./pages/RecruitmentPage";
+import CandidateDetail from "./components/recruitment/CandidateDetail";
 import "./styles/dashboard.css";
+import CandidatesPage from './pages/CandidatesPage';
+
+// Lazy loading moved to the top to satisfy ESLint
+const PayrollPage = lazy(() => import("./pages/PayrollPage"));
 
 function App() {
   useEffect(() => {
@@ -63,7 +72,7 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/accounts" element={<Accounts />} />
             <Route path="/contacts" element={<Contacts />} />
-            <Route path="/contacts/create" element={<CreateContact />} />  
+            <Route path="/contacts/create" element={<CreateContact />} />   
             <Route path="/accounts/:id" element={<AccountDetail />} />
             <Route path="/contacts/:id" element={<ContactDetail />} />
             <Route path="/leads" element={<Leads />} />
@@ -100,6 +109,21 @@ function App() {
             <Route path="/hr/attendance" element={<AttendancePage />} />
             <Route path="/hr/holiday" element={<HolidayPage/>} />
             <Route path="/hr/designations" element={<Designations />} />
+            <Route path="/hr/shift-roster" element={<ShiftRoster />} />
+            <Route path="/hr/appreciations" element={<AppreciationPage />} />
+            <Route path="/recruitment" element={<RecruitmentPage />} />
+            <Route path="/recruitment/candidates/:id" element={<CandidateDetail />} />
+            <Route path="/hr/performance" element={<PerformancePage />} />
+            <Route path="/candidates" element={<CandidatesPage />} />
+            <Route 
+              path="/hr/payroll" 
+              element={
+                <Suspense fallback={<div>Loading...</div>}>
+                  <PayrollPage />
+                </Suspense>
+              } 
+            />
+            <Route path="/hr/payroll/:id" element={<PayrollDetail />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />

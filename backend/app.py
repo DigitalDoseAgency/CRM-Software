@@ -23,6 +23,13 @@ from routes.attendance import attendance_bp
 from routes.documents import documents_bp
 from routes.holidays import holiday_bp
 from routes.emails import emails_bp
+from routes.search import search_bp
+from routes.designations import designations_bp
+from routes.shifts import shifts_bp
+from routes.appreciations import appreciations_bp 
+from routes.performance_routes import performance_bp
+from routes.payroll_routes import payroll_bp
+from routes.recruitment_routes import recruitment_bp
 
 ALLOWED_ORIGINS = [
     "http://localhost:3000",
@@ -83,6 +90,13 @@ def create_app():
     app.register_blueprint(documents_bp, url_prefix="/api")
     app.register_blueprint(holiday_bp, url_prefix="/api")
     app.register_blueprint(emails_bp, url_prefix="/api/emails")
+    app.register_blueprint(search_bp, url_prefix="/api")
+    app.register_blueprint(designations_bp, url_prefix="/api")
+    app.register_blueprint(shifts_bp, url_prefix='/api')
+    app.register_blueprint(appreciations_bp, url_prefix='/api/appreciations')
+    app.register_blueprint(performance_bp, url_prefix="/api")
+    app.register_blueprint(payroll_bp, url_prefix='/api')
+    app.register_blueprint(recruitment_bp, url_prefix='/api')
 
     @app.route("/")
     def home():

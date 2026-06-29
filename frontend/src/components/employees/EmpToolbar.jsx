@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Plus, Filter, Download, ChevronDown } from 'lucide-react';
 
-/* ─── CUSTOM EMPLOYEE DROPDOWN ─── */
 const CustomEmpDropdown = ({ uniqueEmployees, filterName, setFilterName }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
   const dropdownRef = useRef(null);
+
+  // Retrieve current user ID from localStorage
+  const currentUserId = localStorage.getItem("userId");
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -17,9 +19,11 @@ const CustomEmpDropdown = ({ uniqueEmployees, filterName, setFilterName }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // FILTER LOGIC: Exclude 'client' roles
   const filteredOptions = uniqueEmployees.filter(emp => {
     const name = emp.name || emp.fullname || '';
-    return name.toLowerCase().includes(menuSearch.toLowerCase());
+    const isClient = (emp.role || '').toLowerCase() === 'client';
+    return !isClient && name.toLowerCase().includes(menuSearch.toLowerCase());
   });
 
   return (
@@ -57,41 +61,24 @@ const CustomEmpDropdown = ({ uniqueEmployees, filterName, setFilterName }) => {
               All
             </div>
 
-            {filteredOptions.map((emp, idx) => {
+            {filteredOptions.map((emp) => {
               const name = emp.name || emp.fullname;
-              const getInitials = (n) => {
-                if (!n) return "??";
-                const parts = n.split(/\s+/);
-                return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : n.substring(0, 2).toUpperCase();
-              };
-
-              // Simulated "Is You" logic 
-              const isYou = emp.isYou || idx === 3; 
+              const isYou = emp.id === currentUserId;
 
               return (
                 <div 
-                  key={emp.id || idx} 
+                  key={emp.id} 
                   className={`custom-dropdown-item ${filterName === name ? 'selected' : ''}`}
                   onClick={() => { setFilterName(name); setIsOpen(false); setMenuSearch(''); }}
                 >
-                  {emp.avatar ? (
-                    <img src={emp.avatar} alt={name} className="dropdown-avatar" />
-                  ) : (
-                    <div className="dropdown-avatar fallback">
-                      {getInitials(name)}
-                    </div>
-                  )}
+                  <div className="dropdown-avatar fallback">
+                    {name ? name.substring(0, 2).toUpperCase() : "??"}
+                  </div>
                   <span className="dropdown-name">{name}</span>
-                  {isYou && <span className="dropdown-badge">It's you</span>}
+                  {isYou && <span className="dropdown-badge" style={{ fontSize: '10px', background: '#e2e8f0', padding: '2px 6px', borderRadius: '4px', marginLeft: '8px' }}>It's you</span>}
                 </div>
               );
             })}
-
-            {filteredOptions.length === 0 && (
-              <div style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-                No employees found
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -99,14 +86,11 @@ const CustomEmpDropdown = ({ uniqueEmployees, filterName, setFilterName }) => {
   );
 };
 
-
-/* ─── MAIN TOOLBAR COMPONENT ─── */
 const EmpToolbar = ({ onAddClick, searchTerm, setSearchTerm, filterName, setFilterName, uniqueEmployees }) => {
   return (
     <div className="emp-toolbar">
       <div className="emp-tb-row" style={{ background: '#fff', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border)' }}>
         <div className="emp-tb-left">
-          
           <div className="emp-filter-group">
             <span>Employee:</span>
             <CustomEmpDropdown 
@@ -115,7 +99,6 @@ const EmpToolbar = ({ onAddClick, searchTerm, setSearchTerm, filterName, setFilt
               setFilterName={setFilterName} 
             />
           </div>
-
           <div className="emp-search-wrap" style={{ marginLeft: '16px' }}>
             <Search size={14} />
             <input 
@@ -127,14 +110,11 @@ const EmpToolbar = ({ onAddClick, searchTerm, setSearchTerm, filterName, setFilt
               style={{ width: '250px' }}
             />
           </div>
-
         </div>
         <div className="emp-tb-right">
           <button className="emp-btn" style={{ border: 'none' }}><Filter size={14} /> Advanced Filters</button>
         </div>
       </div>
-
-      
     </div>
   );
 };

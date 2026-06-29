@@ -1,0 +1,22 @@
+.roster-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; }
+.roster-table th { padding: 15px; text-align: left; border-bottom: 2px solid #eee; }
+.roster-table td { padding: 10px; border-bottom: 1px solid #eee; }
+
+.emp-col { font-weight: 800; width: 200px; }
+
+.shift-card {
+  width: 130px; height: 70px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  border-radius: 6px; color: #fff; font-size: 11px; text-align: center;
+}
+
+.s-name { font-weight: 900; margin-bottom: 3px; }
+.s-time { font-size: 9px; opacity: 0.9; }
+
+/* Colors */
+.general-shift { background: #3498db; }
+.day-shift { background: #e74c3c; }
+.night-shift { background: #2c3e50; }
+
+.nav-bar { margin-bottom: 20px; display: flex; gap: 15px; align-items: center; font-weight: bold; }
+button { padding: 8px 15px; cursor: pointer; }

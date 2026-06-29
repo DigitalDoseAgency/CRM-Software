@@ -158,7 +158,18 @@ const KnowledgeBase = () => {
 
       <div className="kb-table-card">
         {loading ? (
-          <div className="kb-empty">Loading articles...</div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "50px 0" }}>
+            <style>
+              {`
+                @keyframes spin {
+                  0% { transform: rotate(0deg); }
+                  100% { transform: rotate(360deg); }
+                }
+              `}
+            </style>
+            <div style={{ width: "40px", height: "40px", border: "4px solid #f3f3f3", borderTop: "4px solid #b71c1c", borderRadius: "50%", animation: "spin 1s linear infinite" }}></div>
+            <p style={{ marginTop: "15px", color: "#666", fontWeight: "500" }}>Loading articles...</p>
+          </div>
         ) : (
           <table className="kb-table">
             <thead>

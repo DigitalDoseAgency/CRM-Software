@@ -1,10 +1,15 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 const PrivateRoute = () => {
-  // Check both storages
+  const location = useLocation();
   const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
-  return token ? <Outlet /> : <Navigate to="/login" replace />;
+  if (!token) {
+    console.log("PrivateRoute: No token found. Redirecting from:", location.pathname);
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
 };
 
 export default PrivateRoute;

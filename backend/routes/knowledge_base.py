@@ -63,6 +63,8 @@ def set_relationships(article, data):
 @kb_bp.route("/articles", methods=["GET"])
 def get_articles():
     try:
+        from models.user import User 
+        
         search = request.args.get("search", "").strip()
         status = request.args.get("status", "").strip()
         account = request.args.get("account", "").strip()
@@ -77,14 +79,44 @@ def get_articles():
             query = query.filter(KnowledgeBaseArticle.account.ilike(f"%{account}%"))
 
         articles = query.order_by(KnowledgeBaseArticle.created_at.desc()).all()
-        return jsonify([article.to_dict() for article in articles]), 200
+        
+        result = []
+        for article in articles:
+            art_dict = article.to_dict()
+            if article.assigned_user_id:
+                user = User.query.get(article.assigned_user_id)
+                if user:
+                    art_dict["assigned_user_name"] = getattr(user, "fullname", getattr(user, "username", "Unknown"))
+                else:
+                    art_dict["assigned_user_name"] = "Unassigned"
+            else:
+                art_dict["assigned_user_name"] = "Unassigned"
+                
+            result.append(art_dict)
+
+        return jsonify(result), 200
     except Exception as e:
+        import traceback
+        print(traceback.format_exc())
         return jsonify({"message": str(e)}), 500
 
 @kb_bp.route("/articles/<int:article_id>", methods=["GET"])
 def get_article(article_id):
+    from models.user import User
+    
     article = KnowledgeBaseArticle.query.get_or_404(article_id)
-    return jsonify(article.to_dict()), 200
+    art_dict = article.to_dict()
+    
+    if article.assigned_user_id:
+        user = User.query.get(article.assigned_user_id)
+        if user:
+            art_dict["assigned_user_name"] = getattr(user, "fullname", getattr(user, "username", "Unknown"))
+        else:
+            art_dict["assigned_user_name"] = "Unassigned"
+    else:
+        art_dict["assigned_user_name"] = "Unassigned"
+        
+    return jsonify(art_dict), 200
 
 @kb_bp.route("/articles", methods=["POST"])
 def create_article():
@@ -100,7 +132,7 @@ def create_article():
         publish_date=parse_date(data.get("publish_date")),
         expiration_date=parse_date(data.get("expiration_date")),
         content=data.get("content"),
-        assigned_user_id=to_int(data.get("assigned_user_id")),
+        assigned_user_id=data.get("assigned_user_id") or None,
     )
     set_relationships(article, data)
     db.session.add(article)
@@ -122,7 +154,7 @@ def update_article(article_id):
     if "publish_date" in data: article.publish_date = parse_date(data.get("publish_date"))
     if "expiration_date" in data: article.expiration_date = parse_date(data.get("expiration_date"))
     if "content" in data: article.content = data.get("content")
-    if "assigned_user_id" in data: article.assigned_user_id = to_int(data.get("assigned_user_id"))
+    if "assigned_user_id" in data: article.assigned_user_id = data.get("assigned_user_id") or None
 
     set_relationships(article, data)
     db.session.commit()

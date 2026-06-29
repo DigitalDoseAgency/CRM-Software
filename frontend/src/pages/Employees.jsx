@@ -8,13 +8,24 @@ import AddEmployeeModal from '../components/employees/AddEmployeeModal';
 
 import '../styles/employees.css'; 
 
+const PageLoader = ({ name }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '50px' }}>
+    <div style={{ 
+      width: '40px', height: '40px', border: '4px solid #f3f3f3', 
+      borderTop: '4px solid #c0392b', borderRadius: '50%', 
+      animation: 'spin 1s linear infinite' 
+    }}></div>
+    <p style={{ marginTop: '12px', fontSize: '14px', fontWeight: '600', color: '#6b7280' }}>Loading {name}...</p>
+    <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
+  </div>
+);
+
 const EmployeesPage = () => {
   const [employees, setEmployees] = useState([]);
   const [selectedEmp, setSelectedEmp] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [loading, setLoading] = useState(true);
   
-  // Filter States
   const [searchTerm, setSearchTerm] = useState('');
   const [filterName, setFilterName] = useState('');
 
@@ -35,7 +46,6 @@ const EmployeesPage = () => {
     fetchEmployees();
   }, [fetchEmployees]);
 
-  // Extract unique employee OBJECTS for the dropdown (deduplicated by name)
   const uniqueEmployees = Array.from(
     new Map(
       employees
@@ -44,17 +54,11 @@ const EmployeesPage = () => {
     ).values()
   ).sort((a, b) => (a.name || a.fullname).localeCompare(b.name || b.fullname));
 
-  // Unified Filtering Logic
   const filteredEmployees = employees.filter(emp => {
     const nameToMatch = emp.name || emp.fullname || '';
     const safeSearchTerm = searchTerm || '';
-    
-    // 1. Check Search Bar
     const matchesSearch = nameToMatch.toLowerCase().includes(safeSearchTerm.toLowerCase());
-    
-    // 2. Check Dropdown Filter
     const matchesDropdown = filterName === '' ? true : nameToMatch === filterName;
-    
     return matchesSearch && matchesDropdown;
   });
 
@@ -74,9 +78,7 @@ const EmployeesPage = () => {
           />
           
           {loading ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#64748b', fontWeight: 500 }}>
-              Loading employees...
-            </div>
+            <PageLoader name="Employees" />
           ) : (
             <EmpTable 
               data={filteredEmployees} 
