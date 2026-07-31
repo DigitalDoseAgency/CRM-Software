@@ -19,8 +19,9 @@
     "appId": "com.digitaldose.crm",
     "productName": "Digital Dose CRM",
     "publish": {
-      "provider": "generic",
-      "url": "http://localhost"
+      "provider": "github",
+      "owner": "DigitalDoseAgency",
+      "repo": "CRM-Software"
     },
     "directories": {
       "output": "release"
