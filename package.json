@@ -18,7 +18,10 @@
   "build": {
     "appId": "com.digitaldose.crm",
     "productName": "Digital Dose CRM",
-    "publish": null,
+    "publish": {
+      "provider": "generic",
+      "url": "http://localhost"
+    },
     "directories": {
       "output": "release"
     },
