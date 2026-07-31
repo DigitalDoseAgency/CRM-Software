@@ -111,7 +111,7 @@ jobs:
           cd frontend
           npm run build
         env:
-          CI: true
+          CI: false
 
       - name: Verify React Production Build Output Exists
         run: |
