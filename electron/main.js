@@ -63,20 +63,16 @@ function createWindow() {
     },
   });
 
-  if (app.isPackaged) {
-    const buildPath = path.join(__dirname, "..", "frontend", "build", "index.html");
-    const distPath = path.join(__dirname, "..", "frontend", "dist", "index.html");
-    const fs = require("fs");
-    if (fs.existsSync(buildPath)) {
-      mainWindow.loadFile(buildPath);
-    } else if (fs.existsSync(distPath)) {
-      mainWindow.loadFile(distPath);
-    } else {
-      mainWindow.loadURL("http://localhost:3000");
-    }
+  const buildPath = path.join(__dirname, "..", "frontend", "build", "index.html");
+  const distPath = path.join(__dirname, "..", "frontend", "dist", "index.html");
+  const fs = require("fs");
+
+  if (fs.existsSync(buildPath)) {
+    mainWindow.loadFile(buildPath);
+  } else if (fs.existsSync(distPath)) {
+    mainWindow.loadFile(distPath);
   } else {
     mainWindow.loadURL("http://localhost:3000");
-    mainWindow.webContents.openDevTools();
   }
 
   mainWindow.once("ready-to-show", () => {
