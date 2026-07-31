@@ -29,6 +29,8 @@ env:
   FLASK_ENV: 'testing'
   PYTHONPATH: '${{ github.workspace }}/backend'
   JWT_SECRET_KEY: 'ci-testing-secret-key-32-chars-long!!'
+  SUPABASE_URL: 'https://supabase.co'
+  SUPABASE_KEY: 'placeholder-anon-key-string-for-ci-validation'
 
 jobs:
   # ==========================================

@@ -12,13 +12,28 @@ from utils.permissions import get_current_user, get_role, can_view_employee_prof
 
 from supabase import create_client, Client
 
-documents_bp = Blueprint('documents_bp', __name__)
-
-SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-
 BUCKET = "employee_documents"
+_supabase_client = None
+
+
+def get_supabase_client():
+    global _supabase_client
+    if _supabase_client is None:
+        url = os.environ.get("SUPABASE_URL")
+        key = (
+            os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+            or os.environ.get("SUPABASE_SERVICE_KEY")
+            or os.environ.get("SUPABASE_KEY")
+        )
+        if not url or not key:
+            print("[documents] Supabase credentials missing in environment")
+            return None
+        try:
+            _supabase_client = create_client(url, key)
+        except Exception as e:
+            print(f"[documents] Error initializing Supabase client: {e}")
+            _supabase_client = None
+    return _supabase_client
 
 
 def _parse_date(value):
@@ -75,6 +90,10 @@ def upload_document():
     scope = employee_id or "general"
     unique_filename = f"{scope}/{uuid.uuid4().hex[:8]}_{original_filename}"
     file_data = file.read()
+
+    supabase = get_supabase_client()
+    if not supabase:
+        return jsonify({"error": "Supabase storage service is not configured"}), 500
 
     try:
         supabase.storage.from_(BUCKET).upload(
@@ -206,6 +225,10 @@ def update_document(document_id):
         unique_filename = f"{scope}/{uuid.uuid4().hex[:8]}_{original_filename}"
         file_data = file.read()
 
+        supabase = get_supabase_client()
+        if not supabase:
+            return jsonify({"error": "Supabase storage service is not configured"}), 500
+
         try:
             supabase.storage.from_(BUCKET).upload(
                 file=file_data,
@@ -246,7 +269,8 @@ def delete_document(document_id):
 
     doc = Document.query.get_or_404(document_id)
 
-    if doc.file_key:
+    supabase = get_supabase_client()
+    if supabase and doc.file_key:
         try:
             supabase.storage.from_(BUCKET).remove([doc.file_key])
         except Exception:
