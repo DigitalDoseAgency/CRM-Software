@@ -66,6 +66,7 @@ jobs:
       - name: Start Flask Backend Server
         run: |
           cd backend
+          echo "PYTHONPATH=$PYTHONPATH:$(pwd)" >> $GITHUB_ENV
           python app.py &
           echo "FLASK_PID=$!" >> $GITHUB_ENV
 
