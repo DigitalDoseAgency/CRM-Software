@@ -11,3 +11,7 @@ class Candidate(db.Model):
     source = db.Column(db.String, default='Direct')
     interviewer_id = db.Column(db.String, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+    meeting_status = db.Column(db.String, default='Pending')
+    meeting_platform = db.Column(db.String, default='Google Meet')
+    interview_time = db.Column(db.DateTime)
+    job = db.relationship('JobOpening', backref='candidates')

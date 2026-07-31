@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getEmployees } from '../api/employees'; 
+import { getEmployees, getCurrentUser } from '../api/employees'; 
 
 import EmpToolbar from '../components/employees/EmpToolbar';
 import EmpTable from '../components/employees/EmpTable';
@@ -7,6 +7,11 @@ import EmpDetails from '../components/employees/EmpDetails';
 import AddEmployeeModal from '../components/employees/AddEmployeeModal';
 
 import '../styles/employees.css'; 
+
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
 
 const PageLoader = ({ name }) => (
   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '50px' }}>
@@ -21,6 +26,8 @@ const PageLoader = ({ name }) => (
 );
 
 const EmployeesPage = () => {
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
+
   const [employees, setEmployees] = useState([]);
   const [selectedEmp, setSelectedEmp] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -32,15 +39,27 @@ const EmployeesPage = () => {
   const fetchEmployees = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await getEmployees();
-      const dataArray = Array.isArray(res.data) ? res.data : (res.data.users || []);
-      setEmployees(dataArray);
+
+      if (canManage) {
+        // Admin/HR see the full directory, same as before.
+        const res = await getEmployees();
+        const dataArray = Array.isArray(res.data) ? res.data : (res.data.users || []);
+        setEmployees(dataArray);
+      } else {
+        // Everyone else only ever sees their own profile - the backend
+        // would reject anyone else's profile/attendance/documents/tasks
+        // anyway, so there's no directory table to show here.
+        const meRes = await getCurrentUser();
+        const me = meRes.data;
+        setEmployees([me]);
+        setSelectedEmp(me);
+      }
     } catch (err) {
       console.error("Failed to fetch employees:", err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canManage]);
 
   useEffect(() => {
     fetchEmployees();
@@ -62,6 +81,24 @@ const EmployeesPage = () => {
     return matchesSearch && matchesDropdown;
   });
 
+  if (loading) {
+    return (
+      <div className="emp-page">
+        <PageLoader name="Employees" />
+      </div>
+    );
+  }
+
+  // Non-admin/hr users go straight to their own profile - no directory,
+  // no back button to a list they're not allowed to browse.
+  if (!canManage) {
+    return (
+      <div className="emp-page">
+        {selectedEmp && <EmpDetails employee={selectedEmp} onBack={() => {}} />}
+      </div>
+    );
+  }
+
   return (
     <div className="emp-page">
       {selectedEmp ? (
@@ -77,14 +114,10 @@ const EmployeesPage = () => {
             uniqueEmployees={uniqueEmployees}          
           />
           
-          {loading ? (
-            <PageLoader name="Employees" />
-          ) : (
-            <EmpTable 
-              data={filteredEmployees} 
-              onRowClick={(emp) => setSelectedEmp(emp)} 
-            />
-          )}
+          <EmpTable 
+            data={filteredEmployees} 
+            onRowClick={(emp) => setSelectedEmp(emp)} 
+          />
         </>
       )}
 

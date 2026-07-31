@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getArticles } from "../api/knowledgebase";
+import { getArticles, deleteArticle } from "../api/knowledgebase";
+import { getCurrentUser } from "../api/employees";
 import "../styles/KnowledgeBase.css";
 
+const ADMIN_ROLES = ["admin", "hr", "superadmin"];
 const statusOptions = ["All", "Draft", "In Review", "Published", "Archived"];
 
 const sortOptions = [
@@ -12,8 +14,12 @@ const sortOptions = [
   { value: "name-desc", label: "Name Z-A" },
 ];
 
-const normalize = (value) => String(value || "").trim().toLowerCase();
+const badgeClass = (status) => {
+  const key = String(status || "").trim().toLowerCase().replace(" ", "-");
+  return `kb-badge kb-badge-${key || "draft"}`;
+};
 
+const normalize = (value) => String(value || "").trim().toLowerCase();
 const getDateValue = (item) => item.publish_date || item.created_at || null;
 
 const KnowledgeBase = () => {
@@ -28,9 +34,23 @@ const KnowledgeBase = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
 
+  const [currentUser, setCurrentUser] = useState(null);
+
   useEffect(() => {
     loadArticles();
+    loadCurrentUser();
   }, []);
+
+  const loadCurrentUser = async () => {
+    try {
+      const res = await getCurrentUser();
+      setCurrentUser(res.data?.user || res.data);
+    } catch (err) {
+      console.error("Failed to fetch current user:", err);
+    }
+  };
+
+  const isAdmin = currentUser && ADMIN_ROLES.includes(String(currentUser.role).toLowerCase());
 
   const loadArticles = async () => {
     try {
@@ -41,6 +61,24 @@ const KnowledgeBase = () => {
       console.error("Error loading articles:", error);
       setArticles([]);
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (!isAdmin) return;
+    if (selectedIds.length === 0) return;
+    if (!window.confirm(`Are you sure you want to delete ${selectedIds.length} selected article(s)?`)) return;
+
+    try {
+      setLoading(true);
+      for (const id of selectedIds) {
+        await deleteArticle(id);
+      }
+      setSelectedIds([]);
+      await loadArticles();
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to delete articles");
       setLoading(false);
     }
   };
@@ -109,7 +147,18 @@ const KnowledgeBase = () => {
     <div className="kb-container">
       <div className="kb-header">
         <h2>Knowledge Base</h2>
-        <button className="kb-new-btn" onClick={() => navigate("/knowledge-base/new")}>New Article</button>
+        <div style={{ display: "flex", gap: "10px" }}>
+          {isAdmin && selectedIds.length > 0 && (
+            <button className="kb-new-btn" style={{ background: "#7f1d1d" }} onClick={handleDeleteSelected}>
+              Delete Selected ({selectedIds.length})
+            </button>
+          )}
+          {isAdmin && (
+            <button className="kb-new-btn" onClick={() => navigate("/knowledge-base/new")}>
+              New Article
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="kb-toolbar">
@@ -158,17 +207,9 @@ const KnowledgeBase = () => {
 
       <div className="kb-table-card">
         {loading ? (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "50px 0" }}>
-            <style>
-              {`
-                @keyframes spin {
-                  0% { transform: rotate(0deg); }
-                  100% { transform: rotate(360deg); }
-                }
-              `}
-            </style>
-            <div style={{ width: "40px", height: "40px", border: "4px solid #f3f3f3", borderTop: "4px solid #b71c1c", borderRadius: "50%", animation: "spin 1s linear infinite" }}></div>
-            <p style={{ marginTop: "15px", color: "#666", fontWeight: "500" }}>Loading articles...</p>
+          <div className="kb-loading">
+            <div className="kb-spinner"></div>
+            <p>Loading articles...</p>
           </div>
         ) : (
           <table className="kb-table">
@@ -186,9 +227,9 @@ const KnowledgeBase = () => {
                   <tr key={item.id}>
                     <td><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={() => handleToggleRow(item.id)} /></td>
                     <td className="kb-title" onClick={() => navigate(`/knowledge-base/${item.id}`)}>{item.name}</td>
-                    <td>{item.status}</td>
+                    <td><span className={badgeClass(item.status)}>{item.status}</span></td>
                     <td>{item.account || "-"}</td>
-                    <td>{formatDate(getDateValue(item))}</td>
+                    <td className="kb-date">{formatDate(getDateValue(item))}</td>
                   </tr>
                 ))
               )}

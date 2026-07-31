@@ -37,6 +37,10 @@ class Case(db.Model):
             "type": self.type,
             "status": self.status,
             "priority": self.priority,
+            # Raw FK values — needed so an edit form can pre-select the correct
+            # dropdown option, not just display the resolved name.
+            "assigned_user_id": self.assigned_user_id,
+            "account_id": self.account_id,
             "assigned_user": self.assigned_user_rel.fullname if self.assigned_user_id else None,
             "contact": self.contact,
             "account_name": self.account.name if self.account else None,

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getContacts } from "../../api/contacts";
+import { usePermissions } from "../../hooks/usePermissions";
 import "../../styles/contact-detail.css";
 
 const getInitials = (fullName) => {
@@ -15,6 +16,7 @@ const ContactDetail = () => {
   const navigate   = useNavigate();
   const [contact, setContact] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     const fetchContact = async () => {
@@ -71,7 +73,7 @@ const ContactDetail = () => {
             <span className="cd-breadcrumb-sep">›</span>
             <span className="cd-breadcrumb-current">{contact.full_name}</span>
           </div>
-          <button className="cd-edit-btn">Edit</button>
+          {canManage && <button className="cd-edit-btn">Edit</button>}
         </div>
 
         <div className="cd-content">

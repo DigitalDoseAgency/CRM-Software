@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router-dom";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const MeetingsToolbar = ({ search, onSearch, filter, onFilter }) => {
   const navigate = useNavigate();
+  const { canManage } = usePermissions();
 
   return (
     <div className="mt-toolbar">
@@ -36,13 +38,15 @@ const MeetingsToolbar = ({ search, onSearch, filter, onFilter }) => {
           )}
         </div>
       </div>
-      <button className="mt-create-btn" onClick={() => navigate("/meetings/create")}>
-        <svg width="13" height="13" fill="none" viewBox="0 0 24 24"
-          stroke="currentColor" strokeWidth={2.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        Create Meeting
-      </button>
+      {canManage && (
+        <button className="mt-create-btn" onClick={() => navigate("/meetings/create")}>
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Create Meeting
+        </button>
+      )}
     </div>
   );
 };

@@ -565,4 +565,25 @@
 .sb-user:hover {
   background: #eef1fb;
   transition: background .15s;
+}/* additions: pill tags for Teams/Roles on user detail, inactive checkbox state */
+.ud-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+.ud-tag {
+  font-size: 12px; font-weight: 700; color: var(--red-d);
+  background: var(--red-light); border: 1px solid var(--red-border);
+  padding: 4px 11px; border-radius: 20px; cursor: pointer;
+  transition: background var(--transition);
+}
+
+.ud-tag:hover { background: var(--red-border); }
+
+.ud-tag-outline {
+  color: var(--text-2); background: var(--bg); border: 1px solid var(--border-md);
+  cursor: default;
+}
+
+.ud-tag-outline:hover { background: var(--bg); }
+
+.ud-checkbox-display-inactive {
+  border-color: var(--border-md) !important; background: var(--bg) !important;
 }

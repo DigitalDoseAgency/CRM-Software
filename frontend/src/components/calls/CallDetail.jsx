@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getCall, deleteCall } from "../../api/calls";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUS_META = {
   "Planned":  { color: "#0369a1", bg: "#e0f2fe" },
@@ -14,11 +15,30 @@ const toMins = (timeStr) => {
   return h * 60 + m;
 };
 
+const Spinner = ({ size = 16, color = "#c0392b", style = {} }) => (
+  <>
+    <span
+      style={{
+        display: "inline-block",
+        width: size, height: size,
+        border: `2px solid ${color}33`,
+        borderTopColor: color,
+        borderRadius: "50%",
+        animation: "dd-spin .7s linear infinite",
+        ...style,
+      }}
+    />
+    <style>{`@keyframes dd-spin { to { transform: rotate(360deg); } }`}</style>
+  </>
+);
+
 const CallDetail = () => {
   const { id }   = useParams();
   const navigate = useNavigate();
   const [call, setCall]       = useState(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     getCall(id)
@@ -30,10 +50,13 @@ const CallDetail = () => {
   const handleDelete = async () => {
     if (!window.confirm("Delete this call?")) return;
     try {
+      setDeleting(true);
       await deleteCall(id);
       navigate("/calls");
     } catch {
       alert("Failed to delete call");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -133,7 +156,11 @@ const CallDetail = () => {
 
         {/* Action bar */}
         <div className="cd-actionbar">
-          <button className="cd-edit-btn">Edit</button>
+          {canManage && (
+            <button className="cd-edit-btn" onClick={() => navigate(`/calls/${id}/edit`)}>
+              Edit
+            </button>
+          )}
           <button className="cd-more-btn">
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24"
               stroke="currentColor" strokeWidth={2}>
@@ -300,9 +327,13 @@ const CallDetail = () => {
 
               <div className="cd-divider" />
 
-              <button className="cd-delete-btn" onClick={handleDelete}>
-                Delete Call
-              </button>
+              {canManage && (
+                <button className="cd-delete-btn" onClick={handleDelete} disabled={deleting}
+                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+                  {deleting && <Spinner size={13} color="#fff" />}
+                  {deleting ? "Deleting..." : "Delete Call"}
+                </button>
+              )}
             </div>
           </div>
 

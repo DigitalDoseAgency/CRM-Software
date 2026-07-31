@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUS_META = {
   New: { bg: "#4e83b2", color: "#fff" },
@@ -17,6 +18,7 @@ const PRIORITY_META = {
 
 const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected, setSelected, onRefresh }) => {
   const navigate = useNavigate();
+  const { canManage } = usePermissions();
   
   // --- Header Priority Dropdown State ---
   const [showPriorityDropdown, setShowPriorityDropdown] = useState(false);
@@ -59,8 +61,9 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
   const priorityOptions = ["All", "Urgent", "High", "Medium", "Low"];
 
   const handleOpenUserDropdown = async (e, caseItem) => {
-    e.stopPropagation(); 
-    
+    e.stopPropagation();
+    if (!canManage) return; // Only admin/hr can reassign — matches backend rule
+
     if (activeUserDropdown === caseItem.id) {
       setActiveUserDropdown(null);
       return;
@@ -237,14 +240,14 @@ const CaseTable = ({ cases, loading, priorityFilter, setPriorityFilter, selected
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div 
-                        style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer", padding: "4px 8px", borderRadius: "4px", background: activeUserDropdown === caseItem.id ? "#f1f5f9" : "transparent" }}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: canManage ? "pointer" : "default", padding: "4px 8px", borderRadius: "4px", background: activeUserDropdown === caseItem.id ? "#f1f5f9" : "transparent" }}
                         onClick={(e) => handleOpenUserDropdown(e, caseItem)}
                       >
                         {caseItem.assigned_user || <span style={{ color: "#aaa" }}>Unassigned</span>}
-                        <span style={{ fontSize: "10px", color: "#666" }}>▾</span>
+                        {canManage && <span style={{ fontSize: "10px", color: "#666" }}>▾</span>}
                       </div>
 
-                      {activeUserDropdown === caseItem.id && (
+                      {canManage && activeUserDropdown === caseItem.id && (
                         <div style={{
                           position: "absolute", top: "100%", right: "16px", marginTop: "4px",
                           background: "#fff", border: "1px solid #e8eaf0", borderRadius: "8px",

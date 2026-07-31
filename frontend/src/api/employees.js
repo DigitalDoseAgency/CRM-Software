@@ -6,6 +6,10 @@ const authHeaders = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
 });
 
+// Reliable source of "who am I" - avoids depending on whatever might or
+// might not be sitting in localStorage under a guessed key.
+export const getCurrentUser = () => axios.get(`${BASE}/auth/me`, authHeaders());
+
 export const getEmployees = () => axios.get(`${BASE}/users/employees`, authHeaders());
 export const getEmployeeProfile = (employeeId) => {
   return axios.post(
@@ -41,8 +45,11 @@ export const getEmployeeTasks = (employeeId) => {
 };
 
 // Fetch all documents for this employee
+// (Was previously calling /documents/${employeeId}, which is actually the
+// single-document-by-id route, not an employee lookup - fixed to use the
+// correct by-employee endpoint.)
 export const getEmployeeDocuments = (employeeId) => {
-  return axios.get(`${BASE}/documents/${employeeId}`, authHeaders());
+  return axios.get(`${BASE}/documents/employee/${employeeId}`, authHeaders());
 };
 
 // Upload a new document (Requires FormData!)
@@ -55,7 +62,6 @@ export const uploadDocument = (employeeId, documentName, file) => {
   return axios.post(`${BASE}/documents/upload`, formData, {
     headers: {
       Authorization: `Bearer ${localStorage.getItem("token")}`,
-      "Content-Type": "multipart/form-data", // 🌟 Required for files!
     },
   });
 };

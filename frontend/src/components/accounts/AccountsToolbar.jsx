@@ -1,4 +1,8 @@
+import { usePermissions } from "../../hooks/usePermissions";
+
 const AccountsToolbar = ({ search, onSearch, onAdd }) => {
+  const { canManage } = usePermissions();
+
   return (
     <div className="accounts-toolbar">
       <div className="search-wrapper">
@@ -24,12 +28,14 @@ const AccountsToolbar = ({ search, onSearch, onAdd }) => {
           </svg>
           Filter
         </button>
-        <button className="add-btn" onClick={onAdd}>
-          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          Add Account
-        </button>
+        {canManage && (
+          <button className="add-btn" onClick={onAdd}>
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Account
+          </button>
+        )}
       </div>
     </div>
   );

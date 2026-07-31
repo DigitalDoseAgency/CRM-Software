@@ -23,7 +23,8 @@ class Lead(db.Model):
     status             = db.Column(db.String(50), default="New")
     opportunity_amount = db.Column(db.String(50))
     source             = db.Column(db.String(100))
-    campaign           = db.Column(db.String(100))
+    campaign           = db.Column(db.String(100))  # legacy free-text field, kept for backward compat
+    campaign_id        = db.Column(db.Integer, db.ForeignKey("campaigns.id"), nullable=True)
     assigned_user      = db.Column(db.String(100))
     team               = db.Column(db.String(100))
     title              = db.Column(db.String(100))
@@ -53,6 +54,7 @@ class Lead(db.Model):
             "opportunity_amount": self.opportunity_amount,
             "source":             self.source,
             "campaign":           self.campaign,
+            "campaign_id":        self.campaign_id,
             "assigned_user":      self.assigned_user,
             "team":               self.team,
             "title":              self.title,

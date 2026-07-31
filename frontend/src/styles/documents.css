@@ -1,0 +1,141 @@
+@import "./campaigns.css";
+
+/* Documents — table row layout (7 columns) */
+
+.doc-table .doc-row {
+  grid-template-columns: 44px 1.6fr 0.8fr 0.8fr 1.5fr 1fr 1fr;
+}
+
+.doc-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-file-icon {
+  font-size: 15px;
+}
+
+.doc-accounts-cell {
+  font-size: 12.5px;
+}
+
+/* Type badges */
+
+.doc-badge-contract { color: #0a7c42; background: #dcf5e9; }
+.doc-badge-invoice { color: #b45309; background: #fef3c7; }
+.doc-badge-proposal { color: #4338ca; background: #ede9fe; }
+.doc-badge-report { color: #0369a1; background: #e0f2fe; }
+.doc-badge-certificate { color: #7c3aed; background: #f3e8ff; }
+.doc-badge-other { color: #64748b; background: #f1f5f9; }
+
+/* Status badges */
+
+.doc-badge-active { color: #0369a1; background: #e0f2fe; }
+.doc-badge-draft { color: #64748b; background: #f1f5f9; }
+.doc-badge-expired { color: #c0392b; background: #fdecea; }
+.doc-badge-archived { color: #7c3aed; background: #f3e8ff; }
+
+/* Drawer — accounts picker */
+
+.doc-accounts-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-account-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #f1d0cb;
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.doc-account-chip.is-checked {
+  background: #fdecea;
+  border-color: #c0392b;
+  color: #c0392b;
+}
+
+.doc-account-chip input {
+  accent-color: #c0392b;
+}
+
+.doc-file-hint {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 4px;
+  display: block;
+}
+
+.doc-file-link {
+  color: #c0392b;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.doc-file-link:hover {
+  text-decoration: underline;
+}
+
+.doc-error {
+  font-size: 12.5px;
+  color: #c0392b;
+  background: #fdecea;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.table-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid #f1d0cb;
+  border-top-color: #c0392b;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.btn-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
+  .doc-table .doc-row {
+    grid-template-columns: 32px 1.4fr 0.7fr 0.7fr 1.2fr 0.8fr 0.8fr;
+    font-size: 12.5px;
+  }
+}

@@ -1,12 +1,11 @@
-import axios from "axios";
+import api from "../api/axiosConfig";
 
-// These base URLs align exactly with your app.py blueprint registration
-const API_BASE = "http://localhost:5000/api/kb/articles";
-const OPTIONS_BASE = "http://localhost:5000/api/kb/options";
+const ARTICLES_PATH = "/api/kb/articles";
+const OPTIONS_PATH = "/api/kb/options";
 
 export const getArticles = async () => {
   try {
-    const response = await axios.get(API_BASE);
+    const response = await api.get(ARTICLES_PATH);
     return response.data;
   } catch (error) {
     console.error("API Error [getArticles]:", error);
@@ -16,7 +15,7 @@ export const getArticles = async () => {
 
 export const getArticle = async (id) => {
   try {
-    const response = await axios.get(`${API_BASE}/${id}`);
+    const response = await api.get(`${ARTICLES_PATH}/${id}`);
     return response.data;
   } catch (error) {
     console.error(`API Error [getArticle ${id}]:`, error);
@@ -26,7 +25,7 @@ export const getArticle = async (id) => {
 
 export const createArticle = async (data) => {
   try {
-    const response = await axios.post(API_BASE, data);
+    const response = await api.post(ARTICLES_PATH, data);
     return response.data;
   } catch (error) {
     console.error("API Error [createArticle]:", error);
@@ -36,7 +35,7 @@ export const createArticle = async (data) => {
 
 export const updateArticle = async (id, data) => {
   try {
-    const response = await axios.put(`${API_BASE}/${id}`, data);
+    const response = await api.put(`${ARTICLES_PATH}/${id}`, data);
     return response.data;
   } catch (error) {
     console.error(`API Error [updateArticle ${id}]:`, error);
@@ -44,9 +43,19 @@ export const updateArticle = async (id, data) => {
   }
 };
 
+export const deleteArticle = async (id) => {
+  try {
+    const response = await api.delete(`${ARTICLES_PATH}/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error(`API Error [deleteArticle ${id}]:`, error);
+    throw error;
+  }
+};
+
 export const getOptions = async () => {
   try {
-    const response = await axios.get(OPTIONS_BASE);
+    const response = await api.get(OPTIONS_PATH);
     return response.data;
   } catch (error) {
     console.error("API Error [getOptions]:", error);

@@ -3,7 +3,7 @@ from datetime import datetime
 
 class Opportunity(db.Model):
     __tablename__   = "opportunities"
-    __table_args__  = {"extend_existing": True}    # ← ADD THIS
+    __table_args__  = {"extend_existing": True}
 
     id             = db.Column(db.Integer, primary_key=True)
     user_id        = db.Column(db.String, nullable=False)
@@ -15,6 +15,7 @@ class Opportunity(db.Model):
     close_date     = db.Column(db.String(30))
     contacts       = db.Column(db.String(200))
     lead_source    = db.Column(db.String(100))
+    campaign_id    = db.Column(db.Integer, db.ForeignKey("campaigns.id"), nullable=True)
     assigned_user  = db.Column(db.String(100))
     team           = db.Column(db.String(100))
     email          = db.Column(db.String(120))
@@ -35,6 +36,7 @@ class Opportunity(db.Model):
             "close_date":     self.close_date,
             "contacts":       self.contacts,
             "lead_source":    self.lead_source,
+            "campaign_id":    self.campaign_id,
             "assigned_user":  self.assigned_user,
             "team":           self.team,
             "email":          self.email,

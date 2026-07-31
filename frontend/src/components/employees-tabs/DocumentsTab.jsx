@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { PlusCircle, FileText, Upload, Eye } from 'lucide-react';
 import { getEmployeeDocuments, uploadDocument } from '../../api/employees';
+import usePermissions from '../../hooks/usePermissions';
 import '../../styles/employee-tabs.css'; 
+import '../../styles/documents.css';
 
 const DocumentsTab = ({ employee }) => {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { canManage } = usePermissions();
   
   // Upload Form States
   const [showUploadForm, setShowUploadForm] = useState(false);
@@ -32,6 +35,10 @@ const DocumentsTab = ({ employee }) => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
+    if (!canManage) {
+      alert("Permission denied. Only Admin and HR can upload documents.");
+      return;
+    }
     if (!docName || !selectedFile) {
       alert("Please provide a document name and select a file.");
       return;
@@ -51,7 +58,7 @@ const DocumentsTab = ({ employee }) => {
       setDocuments(res.data || []);
       alert("Document uploaded successfully!");
     } catch (error) {
-      alert("Failed to upload document.");
+      alert(error.response?.data?.error || "Failed to upload document.");
       console.error("Upload error:", error);
     } finally {
       setIsUploading(false);
@@ -62,19 +69,21 @@ const DocumentsTab = ({ employee }) => {
     <div className="documents-tab-wrap">
       <div className="emp-card">
         
-        {/* 🌟 Header Section using new class */}
+        {/* Header Section */}
         <div className="doc-header">
           <h3>Documents</h3>
-          <button 
-            className="btn-add-file"
-            onClick={() => setShowUploadForm(!showUploadForm)}
-          >
-            <PlusCircle size={16} /> {showUploadForm ? "Cancel Upload" : "Add Files"}
-          </button>
+          {canManage && (
+            <button 
+              className="btn-add-file"
+              onClick={() => setShowUploadForm(!showUploadForm)}
+            >
+              <PlusCircle size={16} /> {showUploadForm ? "Cancel Upload" : "Add Files"}
+            </button>
+          )}
         </div>
 
-        {/* 🌟 Upload Form using new class */}
-        {showUploadForm && (
+        {/* Upload Form */}
+        {canManage && showUploadForm && (
           <form onSubmit={handleUpload} className="doc-upload-form">
             <div className="ld-grid-2">
               <div className="ld-form-group">
@@ -106,7 +115,10 @@ const DocumentsTab = ({ employee }) => {
         )}
 
         {loading ? (
-          <p style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Loading documents...</p>
+          <div className="table-loading">
+            <div className="loading-spinner" />
+            Loading documents...
+          </div>
         ) : documents.length === 0 ? (
           /* 🌟 Empty state using new class */
           <div className="doc-empty-state">

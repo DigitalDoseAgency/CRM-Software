@@ -9,19 +9,6 @@ const TYPE_META = {
   Prospect: { color: "#7c3aed", bg: "#f3e8ff", dot: "#a78bfa" },
 };
 
-const countryFlag = (country) => {
-  const flags = {
-    "United States": "🇺🇸",
-    France: "🇫🇷",
-    Germany: "🇩🇪",
-    "United Kingdom": "🇬🇧",
-    Poland: "🇵🇱",
-    Italy: "🇮🇹",
-    India: "🇮🇳",
-  };
-  return flags[country] || "🌐";
-};
-
 const AccountsTable = ({ accounts, loading, search, onClearSearch }) => {
   const navigate = useNavigate();
   const [selected, setSelected] = useState(new Set());
@@ -65,7 +52,7 @@ const AccountsTable = ({ accounts, loading, search, onClearSearch }) => {
                   <th className="col-web">Website</th>
                   <th className="col-industry">Industry</th>
                   <th className="col-type">Type</th>
-                  <th className="col-country">Country</th>
+                  <th className="col-phone">Phone</th>
                 </tr>
               </thead>
 
@@ -168,12 +155,9 @@ const AccountsTable = ({ accounts, loading, search, onClearSearch }) => {
                         </span>
                       </td>
 
-                      <td className="col-country">
-                        <span className="country-cell">
-                          <span className="country-flag">
-                            {countryFlag(acc.billing_country)}
-                          </span>
-                          {acc.billing_country || "—"}
+                      <td className="col-phone">
+                        <span className="phone-text">
+                          {acc.phone || "—"}
                         </span>
                       </td>
                     </tr>

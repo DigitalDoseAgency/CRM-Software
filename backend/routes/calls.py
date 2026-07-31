@@ -3,6 +3,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db
 from models.call import Call
 from models.user import User
+from utils.activity_logger import log_activity, log_field_changes
 
 calls_bp = Blueprint("calls", __name__)
 
@@ -26,6 +27,13 @@ def _can_access_call(call, user_id, user_role, current_user):
             return True
             
     return False
+
+
+def _actor_name(user_id):
+    u = User.query.get(user_id)
+    if not u:
+        return "Someone"
+    return getattr(u, "fullname", None) or getattr(u, "username", None) or "Someone"
 
 
 @calls_bp.route("/calls", methods=["GET"])
@@ -70,6 +78,11 @@ def get_call(call_id):
 @jwt_required()
 def create_call():
     user_id = get_jwt_identity()
+    current_user = User.query.get(user_id)
+    user_role = str(getattr(current_user, "role", "employee")).lower()
+    if user_role not in ["admin", "hr", "superadmin"]:
+        return jsonify({"error": "Only admin or HR can create new calls"}), 403
+
     data = request.get_json()
     if not data.get("name"):
         return jsonify({"error": "Name is required"}), 400
@@ -95,6 +108,19 @@ def create_call():
     )
     db.session.add(call)
     db.session.commit()
+
+    log_activity(
+        actor_id=user_id,
+        actor_name=_actor_name(user_id),
+        action="created",
+        entity_type="Call",
+        entity_id=call.id,
+        entity_name=call.name,
+        related_type=call.parent_type,
+        related_name=call.parent_name,
+        team=call.teams,
+    )
+
     return jsonify(call.to_dict()), 201
 
 
@@ -104,13 +130,21 @@ def update_call(call_id):
     user_id = get_jwt_identity()
     current_user = User.query.get(user_id)
     user_role = str(getattr(current_user, "role", "employee")).lower()
-    
+
+    if user_role not in ["admin", "hr", "superadmin"]:
+        return jsonify({"error": "Only admin or HR can edit calls"}), 403
+
     call = Call.query.get_or_404(str(call_id))
-    
-    if str(user_role).lower() not in ["admin", "hr"] and str(call.user_id) != str(user_id):
-        return jsonify({"error": "Unauthorized"}), 403
-        
+
     data = request.get_json()
+
+    tracked_fields = [
+        "name", "status", "direction", "date_start", "date_end",
+        "time_start", "time_end", "duration", "parent_type",
+        "parent_name", "assigned_user", "teams",
+    ]
+    before = {f: getattr(call, f) for f in tracked_fields}
+
     for field in [
         "name", "status", "direction", "date_start", "date_end",
         "time_start", "time_end", "duration", "description",
@@ -121,6 +155,22 @@ def update_call(call_id):
             setattr(call, field, data[field])
             
     db.session.commit()
+
+    changes = [
+        (f, before[f], getattr(call, f))
+        for f in tracked_fields
+        if str(before[f]) != str(getattr(call, f))
+    ]
+    log_field_changes(
+        actor_id=user_id,
+        actor_name=_actor_name(user_id),
+        entity_type="Call",
+        entity_id=call.id,
+        entity_name=call.name,
+        changes=changes,
+        team=call.teams,
+    )
+
     return jsonify(call.to_dict()), 200
 
 
@@ -130,12 +180,25 @@ def delete_call(call_id):
     user_id = get_jwt_identity()
     current_user = User.query.get(user_id)
     user_role = str(getattr(current_user, "role", "employee")).lower()
-    
+
+    if user_role not in ["admin", "hr", "superadmin"]:
+        return jsonify({"error": "Only admin or HR can delete calls"}), 403
+
     call = Call.query.get_or_404(str(call_id))
-    
-    if str(user_role).lower() not in ["admin", "hr"] and str(call.user_id) != str(user_id):
-        return jsonify({"error": "Unauthorized"}), 403
-        
+
+    call_name = call.name
+    call_team = call.teams
     db.session.delete(call)
     db.session.commit()
+
+    log_activity(
+        actor_id=user_id,
+        actor_name=_actor_name(user_id),
+        action="deleted",
+        entity_type="Call",
+        entity_id=call_id,
+        entity_name=call_name,
+        team=call_team,
+    )
+
     return jsonify({"message": "Call deleted"}), 200

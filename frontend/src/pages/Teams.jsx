@@ -7,7 +7,6 @@ import TeamsTable   from "../components/teams/TeamsTable";
 const Teams = () => {
   const [teams, setTeams]   = useState([]);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => { fetchTeams(); }, []);
@@ -32,14 +31,11 @@ const Teams = () => {
     <div className="teams-page">
       <div className="teams-scroll">
         <div className="teams-header">
-          <h2 className="teams-title">Teams</h2>
+          <h2 className="teams-title">
+            Teams <span className="teams-title-count">{teams.length}</span>
+          </h2>
         </div>
-        <TeamsToolbar
-          search={search}
-          onSearch={setSearch}
-          filter={filter}
-          onFilter={setFilter}
-        />
+        <TeamsToolbar search={search} onSearch={setSearch} />
         <TeamsTable teams={filtered} loading={loading} />
       </div>
     </div>

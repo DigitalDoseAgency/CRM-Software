@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "../styles/users.css";
-import { getUsers } from "../api/users";
+import { getUsers, getCurrentUser } from "../api/users";
 import UsersToolbar from "../components/users/UsersToolbar";
 import UsersTable   from "../components/users/UsersTable";
 
@@ -9,8 +9,9 @@ const Users = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState(null);
 
-  useEffect(() => { fetchUsers(); }, []);
+  useEffect(() => { fetchUsers(); fetchCurrentUser(); }, []);
 
   const fetchUsers = async () => {
     try {
@@ -21,6 +22,15 @@ const Users = () => {
       console.error("Failed to fetch users", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchCurrentUser = async () => {
+    try {
+      const res = await getCurrentUser();
+      setCurrentUserId(res.data?.id);
+    } catch (err) {
+      console.error("Failed to fetch current user", err);
     }
   };
 
@@ -46,7 +56,7 @@ const Users = () => {
           onFilter={setFilter}
         />
 
-        <UsersTable users={filtered} loading={loading} />
+        <UsersTable users={filtered} loading={loading} currentUserId={currentUserId} />
 
       </div>
     </div>

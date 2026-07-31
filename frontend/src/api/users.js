@@ -6,6 +6,8 @@ const authHeaders = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
 });
 
+export const getCurrentUser = () => axios.get(`${BASE}/auth/me`, authHeaders());
+
 export const getUsers   = ()         => axios.get(`${BASE}/users`, authHeaders());
 export const getUser    = (id)       => axios.get(`${BASE}/users/${id}`, authHeaders());
 export const createUser = (data)     => axios.post(`${BASE}/users`, data, authHeaders());

@@ -1,0 +1,299 @@
+@import "./campaigns.css";
+
+/* ── Feed shell (reuses .crm-container / .crm-header / .crm-table-card tokens) ── */
+
+.st-card {
+  background: #ffffff;
+  border: 1px solid #f1d0cb;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(192, 57, 43, 0.06);
+  overflow: hidden;
+}
+
+.st-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-refresh-btn svg {
+  transition: transform 0.4s ease;
+}
+
+.st-refresh-btn.is-spinning svg {
+  animation: st-spin 0.7s linear infinite;
+}
+
+@keyframes st-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Live status pill, next to Refresh ── */
+
+.st-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  background: #f8fafc;
+  border: 1px solid #e7ebf3;
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+
+.st-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.st-live-pill.is-live {
+  color: #0a7c42;
+  background: #dcf5e9;
+  border-color: rgba(10, 124, 66, 0.2);
+}
+
+.st-live-pill.is-live .st-live-dot {
+  background: #16a34a;
+  animation: st-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes st-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ── Day group headers, styled like pj-board-head ── */
+
+.st-day-group {
+  border-bottom: 1px solid #f1d0cb;
+}
+
+.st-day-group:last-child {
+  border-bottom: none;
+}
+
+.st-day-head {
+  padding: 10px 20px;
+  background: #fdf3f1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7b1d13;
+}
+
+/* ── Individual activity rows ── */
+
+.st-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f4f0ef;
+  transition: background 0.12s ease;
+}
+
+.st-item:last-child {
+  border-bottom: none;
+}
+
+.st-item:hover {
+  background: #fff7f6;
+}
+
+/* Brief highlight for rows that just arrived via the realtime subscription */
+.st-item-new {
+  animation: st-fade-highlight 4s ease forwards;
+}
+
+@keyframes st-fade-highlight {
+  0%   { background: #fffbeb; }
+  75%  { background: #fffbeb; }
+  100% { background: transparent; }
+}
+
+.st-avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #c0392b, #7b1d13);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.st-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.st-line {
+  font-size: 13.5px;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+.st-actor {
+  font-weight: 700;
+}
+
+.st-verb {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.st-entity-type {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.st-entity-name {
+  font-weight: 700;
+  color: #c0392b;
+}
+
+.st-related {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.st-related-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.st-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  margin: 0 2px;
+  vertical-align: middle;
+}
+
+.st-dot-created { background: #16a34a; }
+.st-dot-updated { background: #2563eb; }
+.st-dot-deleted { background: #c0392b; }
+
+.st-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.st-field-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.st-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.st-chip-old {
+  background: #fdecea;
+  color: #c0392b;
+  text-decoration: line-through;
+  text-decoration-color: rgba(192, 57, 43, 0.4);
+}
+
+.st-chip-new {
+  background: #dcf5e9;
+  color: #0a7c42;
+}
+
+.st-chip-arrow {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+/* Team badge — Global Stream only, since entries there span every team */
+
+.st-team-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  vertical-align: middle;
+}
+
+.st-time {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-left: 12px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.st-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.st-empty {
+  padding: 56px 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.st-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fdf3f1;
+  color: #c0392b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.st-empty-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.st-empty-sub {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+@media (max-width: 720px) {
+  .st-time {
+    display: none;
+  }
+
+  .st-live-pill {
+    display: none;
+  }
+}

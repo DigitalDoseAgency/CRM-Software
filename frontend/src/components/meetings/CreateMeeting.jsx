@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { createMeeting, getMyMeetings } from "../../api/meetings";
+import { useNavigate, useParams } from "react-router-dom";
+import { createMeeting, updateMeeting, getMeeting, getMyMeetings } from "../../api/meetings";
 import { getUsers }    from "../../api/users";
 import { getTeams }    from "../../api/teams";
 import { getContacts } from "../../api/contacts";
 import { getLeads }    from "../../api/leads";
 import { getAccounts } from "../../api/accounts";
+import { getOpportunities } from "../../api/opportunities";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUSES     = ["Planned", "Held", "Not Held"];
 const DURATIONS    = ["15m","30m","45m","1h","1h 30m","2h","3h"];
@@ -255,14 +257,12 @@ const Scheduler = ({ dateStart, timeStart, timeEnd, assignedUser, existingMeetin
     <div className="cm-scheduler">
       <div className="cm-sched-date">{dateLabel}</div>
       <div className="cm-sched-grid">
-        {/* Time header */}
         <div className="cm-sched-time-row">
           <div className="cm-sched-label-col" />
           {hours.map((h) => (
             <div key={h} className="cm-sched-hour">{h}</div>
           ))}
         </div>
-        {/* User row */}
         <div className="cm-sched-user-row">
           <div className="cm-sched-label-col">
             <div className="cm-sched-avatar">
@@ -323,15 +323,25 @@ const PlatformIcon = ({ platform }) => {
 };
 
 /* ════════════════════════════════
-   CREATE MEETING
+   CREATE / EDIT MEETING
 ════════════════════════════════ */
 const CreateMeeting = () => {
   const navigate = useNavigate();
-  const [form,   setForm]   = useState(EMPTY);
-  const [errors, setErrors] = useState({});
-  const [saving, setSaving] = useState(false);
+  const { id }   = useParams();
+  const isEdit   = Boolean(id);
+  const [form,     setForm]     = useState(EMPTY);
+  const [errors,   setErrors]   = useState({});
+  const [saving,   setSaving]   = useState(false);
+  const [loading,  setLoading]  = useState(isEdit);
+  const { canManage, loading: permsLoading } = usePermissions();
 
-  /* data from DB */
+  /* ─── Permission Guard: Restrict Create & Edit to Admin/HR only ─── */
+  useEffect(() => {
+    if (!permsLoading && !canManage) {
+      navigate("/meetings");
+    }
+  }, [permsLoading, canManage, navigate]);
+
   const [users,            setUsers]            = useState([]);
   const [teams,            setTeams]            = useState([]);
   const [contacts,         setContacts]         = useState([]);
@@ -341,52 +351,78 @@ const CreateMeeting = () => {
   const [existingMeetings, setExistingMeetings] = useState([]);
 
   useEffect(() => {
-    /* logged-in user → pre-fill assigned user */
-    fetch("http://localhost:5000/api/auth/me", {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    })
-      .then((r) => r.json())
-      .then((u) => setForm((p) => ({
-        ...p,
-        assigned_user:    u.fullname || u.username || "",
-        assigned_user_id: u.id || "",
-      })))
-      .catch(() => {});
+    if (!isEdit) {
+      fetch("http://localhost:5000/api/auth/me", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      })
+        .then((r) => r.json())
+        .then((u) => setForm((p) => ({
+          ...p,
+          assigned_user:    u.fullname || u.username || "",
+          assigned_user_id: u.id || "",
+        })))
+        .catch(() => {});
+    } else {
+      getMeeting(id)
+        .then((m) => {
+          setForm((p) => ({
+            ...p,
+            title: m.title || "",
+            status: m.status || "Planned",
+            date_start: m.date_start || today,
+            time_start: m.time_start || nowH,
+            date_end: m.date_end || today,
+            time_end: m.time_end || endH,
+            duration: m.duration || "1h",
+            description: m.description || "",
+            parent_type: m.parent_type || "Account",
+            parent_name: m.parent_name || "",
+            assigned_user: m.assigned_user || "",
+            assigned_user_id: m.assigned_user_id || "",
+            teams: m.teams || "",
+            meeting_link: m.meeting_link || "",
+            platform: m.platform || "",
+            attendees_users: Array.isArray(m.attendees_users) ? m.attendees_users : [],
+            attendees_contacts: Array.isArray(m.attendees_contacts) ? m.attendees_contacts : [],
+            attendees_leads: Array.isArray(m.attendees_leads) ? m.attendees_leads : [],
+            attendees_opportunities: Array.isArray(m.attendees_opportunities) ? m.attendees_opportunities : [],
+          }));
+        })
+        .catch(() => alert("Failed to load meeting"))
+        .finally(() => setLoading(false));
+    }
 
-    /* existing meetings for scheduler */
     getMyMeetings()
      .then((r) => setExistingMeetings(Array.isArray(r) ? r : []))
      .catch(() => setExistingMeetings([]));
 
-    /* users — fullname → name */
     getUsers()
       .then((r) => setUsers(
-        normalize(r.data, "fullname").map((u) => ({ ...u, avatar: "#c0392b" }))
+        normalize(r.data || r, "fullname").map((u) => ({ ...u, avatar: "#c0392b" }))
       ))
       .catch(() => setUsers([]));
 
-    /* teams — name already correct */
     getTeams()
-      .then((r) => setTeams(normalize(r.data, "name")))
+      .then((r) => setTeams(normalize(r.data || r, "name")))
       .catch(() => setTeams([]));
 
-    /* contacts — full_name → name */
     getContacts()
-      .then((r) => setContacts(normalize(r.data, "full_name")))
+      .then((r) => setContacts(normalize(r.data || r, "full_name")))
       .catch(() => setContacts([]));
 
-    /* leads — full_name → name */
     getLeads()
-      .then((r) => setLeads(normalize(r.data, "full_name")))
+      .then((r) => setLeads(normalize(r.data || r, "full_name")))
       .catch(() => setLeads([]));
 
-    /* accounts — name already correct */
     getAccounts()
-      .then((r) => setAccounts(normalize(r.data, "name")))
+      .then((r) => setAccounts(normalize(r.data || r, "name")))
       .catch(() => setAccounts([]));
-  }, []);
 
-  /* parent options based on selected type */
+    getOpportunities()
+      .then((r) => setOpportunities(normalize(r.data || r, "name")))
+      .catch(() => setOpportunities([]));
+  }, [id, isEdit]);
+
   const parentOptions = {
     Account:     accounts,
     Contact:     contacts,
@@ -401,7 +437,7 @@ const CreateMeeting = () => {
     if (errors[name]) setErrors((p) => ({ ...p, [name]: "" }));
   };
 
-  const addToMulti     = (field, item) =>
+  const addToMulti = (field, item) =>
     setForm((p) => ({
       ...p,
       [field]: p[field].some((x) => x.id === item.id)
@@ -416,39 +452,50 @@ const CreateMeeting = () => {
     }));
 
   const handleSave = async () => {
-  const errs = {};
-  if (!form.title.trim()) errs.title = "Name is required";
-  if (!form.date_start.trim()) errs.date_start = "Required";
-  if (!form.date_end.trim()) errs.date_end = "Required";
+    const errs = {};
+    if (!form.title.trim()) errs.title = "Name is required";
+    if (!form.date_start.trim()) errs.date_start = "Required";
+    if (!form.date_end.trim()) errs.date_end = "Required";
 
-  if (Object.keys(errs).length > 0) {
-    setErrors(errs);
-    return;
-  }
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
 
-  try {
-    setSaving(true);
-    console.log("DEBUG attendees_contacts:",
-      form.attendees_contacts.map(c => c.id)
+    try {
+      setSaving(true);
+      const payload = {
+        ...form,
+        attendees_users: form.attendees_users.map(u => u.id),
+        attendees_contacts: form.attendees_contacts.map(c => c.id),
+        attendees_leads: form.attendees_leads.map(l => l.id),
+        attendees_opportunities: form.attendees_opportunities.map(o => o.id),
+      };
+
+      if (isEdit) {
+        await updateMeeting(id, payload);
+        navigate(`/meetings/${id}`);
+      } else {
+        await createMeeting(payload);
+        navigate("/meetings");
+      }
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed to save");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading || permsLoading) {
+    return (
+      <div className="cm-page">
+        <div className="cm-loading">
+          <div className="cm-spinner" />
+          {isEdit ? "Loading meeting..." : "Loading..."}
+        </div>
+      </div>
     );
-
-    await createMeeting({
-      ...form,
-
-      
-      attendees_users: form.attendees_users.map(u => u.id),
-      attendees_contacts: form.attendees_contacts.map(c => c.id),
-      attendees_leads: form.attendees_leads.map(l => l.id),
-      attendees_opportunities: form.attendees_opportunities.map(o => o.id),
-    });
-
-    navigate("/meetings");
-  } catch (err) {
-    alert(err.response?.data?.error || "Failed to save");
-  } finally {
-    setSaving(false);
   }
-};
 
   return (
     <div className="cm-page">
@@ -461,7 +508,7 @@ const CreateMeeting = () => {
               Meetings
             </span>
             <span className="cm-bc-sep">›</span>
-            <span className="cm-bc-curr">create</span>
+            <span className="cm-bc-curr">{isEdit ? "edit" : "create"}</span>
           </div>
         </div>
 
@@ -470,7 +517,7 @@ const CreateMeeting = () => {
           <button className="cm-save-btn" onClick={handleSave} disabled={saving}>
             {saving ? "Saving..." : "Save"}
           </button>
-          <button className="cm-cancel-btn" onClick={() => navigate("/meetings")}>
+          <button className="cm-cancel-btn" onClick={() => navigate(isEdit ? `/meetings/${id}` : "/meetings")}>
             Cancel
           </button>
           <button className="cm-more-btn" type="button">

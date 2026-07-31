@@ -4,13 +4,45 @@
   "description": "CRM Desktop Application",
   "main": "electron/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "build:electron": "electron-builder"
   },
   "devDependencies": {
-    "electron": "^40.6.0"
+    "electron": "^40.6.0",
+    "electron-builder": "^24.13.3"
   },
   "dependencies": {
     "axios": "^1.14.0",
     "react-quill": "^2.0.0"
+  },
+  "build": {
+    "appId": "com.digitaldose.crm",
+    "productName": "Digital Dose CRM",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/build/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/flask_backend",
+        "to": "flask_backend",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

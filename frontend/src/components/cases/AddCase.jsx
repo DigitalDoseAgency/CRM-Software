@@ -5,9 +5,11 @@ const TYPES = ["Question", "Incident", "Problem"];
 const STATUSES = ["New", "Assigned", "Pending", "Rejected", "Duplicated", "Closed"];
 const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
 
-const AddCaseModal = ({ form, onRefresh, isOpen, saving, onChange, onSave, onClose }) => {
+const AddCaseModal = ({ form, onRefresh, isOpen, saving, onChange, onSave, onClose, title = "New Case" }) => {
   const [accounts, setAccounts] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
+  const [filteredContacts, setFilteredContacts] = useState([]);
+  const [loadingContacts, setLoadingContacts] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null); // Tracks which custom dropdown is open
   const token = localStorage.getItem("token");
 
@@ -43,6 +45,35 @@ const AddCaseModal = ({ form, onRefresh, isOpen, saving, onChange, onSave, onClo
       fetchUsersForAccount();
     } else {
       setFilteredUsers([]);
+    }
+  }, [form.account_id, token]);
+
+  // Contact dropdown was previously hardcoded to an empty array (no fetch
+  // at all), which is why it always showed "No options available".
+  // Contacts don't have their own account-scoped endpoint, so we fetch
+  // everything the logged-in user can see and filter to the chosen account.
+  useEffect(() => {
+    if (form.account_id) {
+      const fetchContactsForAccount = async () => {
+        setLoadingContacts(true);
+        try {
+          const res = await axios.get("http://localhost:5000/api/contacts", {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const forAccount = (res.data || []).filter(
+            (c) => String(c.account_id) === String(form.account_id)
+          );
+          setFilteredContacts(forAccount);
+        } catch (err) {
+          console.error("Error fetching contacts:", err);
+          setFilteredContacts([]);
+        } finally {
+          setLoadingContacts(false);
+        }
+      };
+      fetchContactsForAccount();
+    } else {
+      setFilteredContacts([]);
     }
   }, [form.account_id, token]);
 
@@ -128,7 +159,7 @@ const AddCaseModal = ({ form, onRefresh, isOpen, saving, onChange, onSave, onClo
       <div className="modal-panel" onClick={(e) => { e.stopPropagation(); setOpenDropdown(null); }} style={{ maxWidth: '800px' }}>
         
         <div className="modal-header">
-          <h3 className="modal-title">New Case</h3>
+          <h3 className="modal-title">{title}</h3>
         </div>
 
         <div className="modal-body">
@@ -216,10 +247,16 @@ const AddCaseModal = ({ form, onRefresh, isOpen, saving, onChange, onSave, onClo
 
               <div className="form-field" style={{ marginTop: '15px' }}>
                 {renderDropdown(
-                  "contact", 
-                  "Contact", 
-                  [], // Empty options for now as per your original code
-                  form.contact
+                  "contact",
+                  form.account_id ? "Select Contact..." : "Select an account first",
+                  filteredContacts.map(c => ({ label: c.full_name, value: c.full_name })),
+                  form.contact,
+                  !form.account_id // Disabled until an account is chosen, same as Assigned User
+                )}
+                {loadingContacts && (
+                  <div style={{ fontSize: "12px", color: "#999", marginTop: "4px" }}>
+                    Loading contacts…
+                  </div>
                 )}
               </div>
             </div>

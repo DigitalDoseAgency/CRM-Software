@@ -1,0 +1,202 @@
+/* Reports reuses the crm-*, cv-*, drawer, badge, and type-pill classes
+   already defined in campaigns.css to stay on-theme. Importing it here
+   guarantees those styles are present even if the Reports page is the
+   first CRM page a user's browser loads (route-level code splitting). */
+@import "./campaigns.css";
+
+/* --- Small inline spinner for Save/Delete buttons --- */
+@keyframes rp-spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 7px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  animation: rp-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+.btn-spinner-dark {
+  border: 2px solid rgba(192, 57, 43, 0.25);
+  border-top-color: #c0392b;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+/* Report drawer — description textarea (campaigns.css only styles input/select) */
+.field textarea {
+  padding: 10px 12px;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  resize: vertical;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field textarea:focus {
+  border-color: #c0392b;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1);
+}
+
+.field textarea:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* Grid / List result tables */
+.rp-grid-table-wrap,
+.rp-list-table-wrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+.rp-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rp-grid-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b86b63;
+  background: #fafafa;
+  border-bottom: 1px solid #f1d0cb;
+  white-space: nowrap;
+}
+
+.rp-grid-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f4f0ef;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.rp-grid-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rp-group-cell {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rp-total-cell {
+  font-weight: 700;
+  color: #c0392b;
+}
+
+.rp-totals-row td {
+  font-weight: 800;
+  background: #fff7f6;
+  color: #0f172a;
+  border-bottom: none;
+}
+
+/* Chart */
+.rp-chart-wrap {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f4f0ef;
+}
+
+.rp-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 360px;
+}
+
+.rp-chart-grid {
+  stroke: #f1f5f9;
+  stroke-width: 1;
+}
+
+.rp-chart-baseline {
+  stroke: #e2e8f0;
+  stroke-width: 1.5;
+}
+
+.rp-chart-axis-label {
+  font-size: 10px;
+  fill: #94a3b8;
+  font-family: 'Inter', sans-serif;
+}
+
+.rp-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  padding-left: 4px;
+}
+
+.rp-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.rp-chart-legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.rp-chart-legend-col {
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Pie / donut */
+.rp-pie-wrap {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.rp-pie-svg {
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+}
+
+.rp-donut-hole {
+  fill: #ffffff;
+}
+
+/* Funnel */
+.rp-funnel-svg {
+  max-height: 480px;
+}
+
+.rp-funnel-caption {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #334155;
+  font-family: 'Inter', sans-serif;
+}

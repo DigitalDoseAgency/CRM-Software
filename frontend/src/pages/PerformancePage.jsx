@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Edit2 } from 'lucide-react';
-import { getPerformanceObjectives } from '../api/performance';
+import { getPerformanceObjectives, createPerformanceObjective, updatePerformanceObjective, deletePerformanceObjective } from '../api/performance';
 import AddObjectiveModal from '../components/performance/AddObjectiveModal';
 import EditObjectiveModal from '../components/performance/EditObjectiveModal';
 import '../styles/appreciation.css';
 
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
+
 const PerformancePage = () => {
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
+
   // Full State Declarations
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,8 +65,9 @@ const PerformancePage = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this objective?")) {
       try {
-        const response = await fetch(`/api/performance_objectives/${id}`, { method: 'DELETE' });
-        if (!response.ok) throw new Error("Delete failed");
+        // Was a raw fetch() with no auth token before - now goes through
+        // the authenticated api client, matching the backend's JWT + role check.
+        await deletePerformanceObjective(id);
         fetchPerformanceData();
       } catch (err) {
         console.error(err);
@@ -76,19 +84,24 @@ const PerformancePage = () => {
     }
 
     try {
-      const response = await fetch('/api/performance_objectives', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-
-      if (!response.ok) throw new Error("Failed to save objective");
-      
+      await createPerformanceObjective(formData);
       setIsAddModalOpen(false);
       fetchPerformanceData();
     } catch (err) {
       console.error(err);
       alert("Error saving objective. Please check your connection.");
+    }
+  };
+
+  // Progress update (called from EditObjectiveModal)
+  const handleUpdateProgress = async (id, progress) => {
+    try {
+      await updatePerformanceObjective(id, { progress_percentage: progress });
+      setEditData(null);
+      fetchPerformanceData();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update progress.");
     }
   };
 
@@ -130,9 +143,12 @@ const PerformancePage = () => {
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{ padding: '10px', width: '300px', borderRadius: '6px', border: '1px solid #d1d5db' }}
         />
-        <button className="dh-primaryBtn" onClick={() => setIsAddModalOpen(true)}>
-          <Plus size={16} /> Add Objective
-        </button>
+        {/* Only admin/HR can create objectives - everyone else is view-only */}
+        {canManage && (
+          <button className="dh-primaryBtn" onClick={() => setIsAddModalOpen(true)}>
+            <Plus size={16} /> Add Objective
+          </button>
+        )}
       </div>
 
       <table className="dh-table">
@@ -144,7 +160,8 @@ const PerformancePage = () => {
             <th>Start Date</th>
             <th>End Date</th>
             <th>Progress & Status</th>
-            <th>Action</th>
+            {/* Only admin/HR get an Action column at all */}
+            {canManage && <th>Action</th>}
           </tr>
         </thead>
         <tbody>
@@ -165,37 +182,44 @@ const PerformancePage = () => {
                     <div style={{ fontSize: '10px', color: '#9ca3af', marginTop: '2px' }}>{item.status}</div>
                   </div>
                 </td>
-                <td>
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <button className="action-btn" onClick={() => setEditData(item)} title="Edit">
-                      <Edit2 size={18} color="#3b82f6" />
-                    </button>
-                    <button className="action-btn" onClick={() => handleDelete(item.id)} title="Delete">
-                      <Trash2 size={18} color="#ef4444" />
-                    </button>
-                  </div>
-                </td>
+                {canManage && (
+                  <td>
+                    <div style={{ display: 'flex', gap: '12px' }}>
+                      <button className="action-btn" onClick={() => setEditData(item)} title="Edit">
+                        <Edit2 size={18} color="#3b82f6" />
+                      </button>
+                      <button className="action-btn" onClick={() => handleDelete(item.id)} title="Delete">
+                        <Trash2 size={18} color="#ef4444" />
+                      </button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))
           ) : (
-            <tr><td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>No matching objectives found.</td></tr>
+            <tr><td colSpan={canManage ? 7 : 6} style={{ textAlign: 'center', padding: '20px' }}>No matching objectives found.</td></tr>
           )}
         </tbody>
       </table>
 
-      {/* Modals */}
-      <AddObjectiveModal 
-        isOpen={isAddModalOpen} 
-        onClose={() => setIsAddModalOpen(false)} 
-        onSave={handleSaveObjective}
-      />
-      
-      <EditObjectiveModal 
-        isOpen={!!editData} 
-        initialData={editData}
-        onClose={() => setEditData(null)} 
-        onSave={() => { setEditData(null); fetchPerformanceData(); }}
-      />
+      {/* Modals - only ever opened via admin/HR-only buttons above, but
+          keeping the mount conditional too is cheap insurance */}
+      {canManage && (
+        <>
+          <AddObjectiveModal 
+            isOpen={isAddModalOpen} 
+            onClose={() => setIsAddModalOpen(false)} 
+            onSave={handleSaveObjective}
+          />
+          
+          <EditObjectiveModal 
+            isOpen={!!editData} 
+            initialData={editData}
+            onClose={() => setEditData(null)} 
+            onSave={handleUpdateProgress}
+          />
+        </>
+      )}
     </div>
   );
 };

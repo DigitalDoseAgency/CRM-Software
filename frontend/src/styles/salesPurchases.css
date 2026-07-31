@@ -1,0 +1,907 @@
+@import "./campaigns.css";
+
+.sp-table .sp-row {
+  grid-template-columns: 44px repeat(var(--sp-cols, 5), 1fr);
+}
+
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sp-fields-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Labeled sections inside the create/edit drawer (Document Details, Party,
+   Contact & Address, Tax Details, Charges, Notes) so a long document form
+   reads in logical chunks instead of one flat grid. */
+.sp-field-section {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f4f0ef;
+}
+
+.sp-field-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sp-field-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b86b63;
+  margin-bottom: 10px;
+}
+
+/* The drawer's base width (from campaigns.css) is too narrow once documents
+   carry this many fields + a 6-column line-item row. Override it here. */
+.sp-drawer {
+  width: min(760px, 94vw) !important;
+  max-width: none !important;
+}
+
+.sp-line-items {
+  margin-top: 8px;
+  border-top: 1px solid #f1d0cb;
+  padding-top: 14px;
+  overflow-x: auto;
+}
+
+.sp-line-items-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b86b63;
+}
+
+.sp-add-line {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+.sp-line-items-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 620px;
+}
+
+.sp-line-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.3fr) minmax(160px, 1.5fr) minmax(60px, 0.6fr) minmax(90px, 0.8fr) minmax(90px, 0.8fr) 28px;
+  gap: 8px;
+  align-items: center;
+}
+
+.sp-line-row-view {
+  grid-template-columns: 1.6fr 0.6fr 0.8fr 0.8fr;
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f4f0ef;
+}
+
+.sp-line-head {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b86b63;
+}
+
+.sp-line-head-view {
+  grid-template-columns: 1.6fr 0.6fr 0.8fr 0.8fr;
+}
+
+.sp-line-row select,
+.sp-line-row input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid #f1d0cb;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+}
+
+.sp-line-row select:focus,
+.sp-line-row input:focus {
+  border-color: #c0392b;
+}
+
+.sp-line-total {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sp-line-remove {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+
+.sp-line-items-total {
+  margin-top: 10px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* ===== Document totals breakdown (Subtotal -> Discount -> Shipping -> Tax -> Grand Total) ===== */
+
+.cv-totals-block {
+  margin-top: 14px;
+  border-top: 1px solid #f1d0cb;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+  margin-left: auto;
+}
+
+.cv-totals-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #475569;
+}
+
+.cv-totals-grand {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #f1d0cb;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Related-record lists (Quote -> Sales Orders/Invoices, PO -> Receipt Orders/Bills) */
+.cv-related-row {
+  grid-template-columns: 1.6fr 0.8fr 0.8fr 0.8fr;
+}
+
+/* ===== GST: HSN/SAC column + compliance header (Quotes/Invoices only) ===== */
+
+/* Editable line-item row in GenericDrawer, with the extra HSN/SAC input */
+.sp-line-row-hsn {
+  grid-template-columns: minmax(120px, 1.1fr) minmax(140px, 1.3fr) minmax(90px, 0.8fr) minmax(50px, 0.5fr) minmax(80px, 0.7fr) minmax(80px, 0.7fr) 28px !important;
+}
+
+/* Read-only line-item row in GenericView, with the extra HSN/SAC column */
+.cv-line-row-hsn {
+  grid-template-columns: 1.3fr 0.9fr 0.5fr 0.7fr 0.7fr !important;
+}
+
+.cv-gst-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: 20px;
+  background: #fdf5f4;
+  border: 1px solid #f1d0cb;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.cv-gst-header-meta {
+  text-align: right;
+}
+
+/* Quotes get a lighter, plainer strip - white background, thin bottom
+   border only, no pink box - so they read as an estimate/proposal rather
+   than a formal tax invoice. */
+.cv-quote-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.cv-quote-header-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cv-quote-header-meta {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.cv-quote-header-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.cv-quote-header-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cv-quote-header-line {
+  font-size: 13px;
+  color: #475569;
+}
+
+.cv-quote-header .sp-badge {
+  margin-bottom: 6px;
+}
+
+.cv-invoice-paper .cv-quote-header {
+  margin: 0;
+  border-bottom: 1px solid #eef0f2;
+  padding: 22px 32px;
+}
+
+@media (max-width: 900px) {
+  .cv-quote-header,
+  .cv-invoice-paper .cv-quote-header {
+    grid-template-columns: 1fr;
+  }
+  .cv-quote-header-meta {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+/* ===== Unified invoice/quote document sheet =====
+   One continuous bordered sheet - letterhead, details, line items and
+   totals all inside a single card, the way a real invoice/bill reads,
+   with hairline dividers between sections instead of separate floating
+   cards. overflow:hidden (not negative margins) is what keeps the header's
+   flush top corners rounded correctly against the outer border, so this
+   can't silently break if section padding ever changes. */
+.cv-invoice-paper {
+  background: #fff;
+  border: 1px solid #f1d0cb;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.cv-invoice-paper .cv-gst-header {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid #f1d0cb;
+  padding: 24px 32px;
+}
+
+.cv-invoice-section {
+  padding: 24px 32px;
+  border-bottom: 1px solid #f1d0cb;
+}
+
+.cv-invoice-section:last-child {
+  border-bottom: none;
+}
+
+.cv-invoice-paper .cv-grid {
+  margin: 0;
+}
+
+.cv-invoice-paper .cv-section-head {
+  margin-bottom: 14px;
+}
+
+/* Line items get their own visible boundary, like a real invoice table */
+.cv-invoice-paper .sp-line-items-table {
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cv-invoice-paper .sp-line-head-view {
+  background: #fdf5f4;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1d0cb;
+}
+
+.cv-invoice-paper .sp-line-row-view {
+  padding: 8px 14px;
+}
+
+/* Totals get their own shaded box so the Grand Total reads like a bill total, not a spreadsheet row */
+.cv-invoice-paper .cv-totals-block {
+  background: #fdf5f4;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-top: 16px;
+  max-width: 340px;
+}
+
+.cv-invoice-paper .cv-totals-grand {
+  color: #c0392b;
+}
+
+/* ===== Zoho-style invoice/quote template (logo top-left, big doc title
+   top-right, Bill To / dates row, colored numbered item table, Balance
+   Due banner) - replaces the old cv-gst-header/cv-quote-header layout. ===== */
+
+.inv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 32px 32px 24px;
+  border-bottom: 1px solid #f1d0cb;
+}
+
+.inv-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.inv-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Fallback brand mark - matches Sidebar.jsx's .sb-mark exactly (same
+   gradient, same glossy highlight circle, same corner radius ratio),
+   just scaled up (56px vs 38px) for a letterhead instead of a nav rail.
+   The earlier version was missing the highlight blob and used a flatter
+   radius, which is why it looked visibly different from the real logo. */
+.inv-logo-mark {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #c0392b 0%, #7b1d13 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 15px rgba(192, 57, 43, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.inv-logo-mark::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.inv-logo-letter {
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.5px;
+  position: relative;
+  z-index: 1;
+  font-family: 'Inter', sans-serif;
+}
+
+.inv-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inv-company-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0a0f1e;
+  margin-bottom: 2px;
+}
+
+.inv-company-line {
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.inv-meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.inv-doc-number {
+  font-size: 18px;
+  font-weight: 500;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.inv-meta-balance-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.inv-meta-balance-amount {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.inv-meta-status {
+  margin-top: 2px;
+}
+
+.inv-parties {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 32px;
+  border-bottom: 1px solid #f1d0cb;
+}
+
+.inv-party {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inv-party-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b86b63;
+  margin-bottom: 4px;
+}
+
+.inv-party-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #c0392b;
+}
+
+.inv-party-line {
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.inv-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.inv-date-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.inv-date-row > span:first-child {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.inv-date-row > span:last-child {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Numbered line-item table with a colored header band */
+.inv-items-table {
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.inv-items-head,
+.inv-items-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 64px 96px 104px;
+  gap: 10px;
+  align-items: start;
+}
+
+.inv-items-head {
+  padding: 10px 16px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.inv-items-head > div:nth-child(n + 3) {
+  text-align: right;
+}
+
+.inv-items-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f4f0ef;
+}
+
+.inv-items-row:last-child {
+  border-bottom: none;
+}
+
+.inv-items-row:nth-child(even) {
+  background: #fdf9f8;
+}
+
+.inv-items-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.inv-items-desc-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.inv-items-desc-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.inv-items-num-col {
+  text-align: right;
+  font-size: 13px;
+  color: #475569;
+}
+
+.inv-items-amount {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.inv-totals {
+  max-width: 320px;
+  margin: 18px 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-totals-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #475569;
+}
+
+.inv-totals-grand {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #f1d0cb;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.inv-balance-banner {
+  max-width: 320px;
+  margin: 14px 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #c0392b;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.inv-notes-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b86b63;
+  margin-bottom: 6px;
+}
+
+.inv-notes-text {
+  font-size: 13px;
+  color: #475569;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+  .inv-top,
+  .inv-parties {
+    flex-direction: column;
+  }
+  .inv-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .inv-dates {
+    min-width: 0;
+    width: 100%;
+  }
+  .inv-items-head,
+  .inv-items-row {
+    grid-template-columns: 28px 1fr 50px 76px 84px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 900px) {
+  .cv-gst-header,
+  .cv-invoice-paper .cv-gst-header {
+    grid-template-columns: 1fr;
+  }
+  .cv-gst-header-meta {
+    text-align: left;
+  }
+  .cv-invoice-paper .cv-gst-header,
+  .cv-invoice-section {
+    padding: 18px 16px;
+  }
+}
+
+.cv-gst-header-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cv-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cv-gst-header-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b86b63;
+  margin-top: 6px;
+}
+
+.cv-gst-header-label:first-child {
+  margin-top: 0;
+}
+
+.cv-gst-header-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cv-gst-header-line {
+  font-size: 13px;
+  color: #475569;
+}
+
+@media (max-width: 900px) {
+  .cv-gst-header {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== ProductView: inventory stats + tabs ===== */
+
+.pv-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.pv-stat-card {
+  background: #fdf5f4;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pv-stat-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b86b63;
+}
+
+.pv-stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pv-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #f1d0cb;
+}
+
+.pv-tab {
+  background: none;
+  border: none;
+  padding: 8px 6px;
+  margin-right: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #94a3b8;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.pv-tab.is-active {
+  color: #c0392b;
+  border-bottom-color: #c0392b;
+}
+
+/* Inventory Numbers table only needs 3 columns (Serial / Qty / Status),
+   unlike the 4-column line-item view it otherwise reuses. */
+.pv-num-row {
+  grid-template-columns: 1.6fr 0.8fr 0.8fr;
+}
+
+@media (max-width: 900px) {
+  .sp-fields-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-line-row {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 4px;
+  }
+  .pv-stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Print (Quote/Invoice detail page only) ===== */
+/* Screen: the print clone stays invisible and out of layout */
+#print-mount {
+  display: none;
+}
+
+@media print {
+  /* Real page size + margins - without this, the browser's default print
+     margins combined with the invoice's own 32px section padding pushed
+     the right-hand columns (esp. the Total column in the line-items
+     table) past the printable width, which is what was getting "cut". */
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  /* Hide the entire app - #print-mount is appended as a direct child of
+     <body>, sibling to the app's root div, so this single rule hides every
+     bit of dashboard chrome (sidebar, topbar, scroll containers, all of it)
+     regardless of how the app's layout is structured internally. */
+  body.is-printing-doc > *:not(#print-mount) {
+    display: none !important;
+  }
+
+  #print-mount {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  #print-mount .cv-gst-header {
+    background: #fff;
+    border: 1px solid #ddd;
+  }
+
+  /* No overflow:hidden/shadow/rounding in print - page edges cut those
+     anyway, and overflow:hidden is what caused mostly-blank pages before.
+     The line-items table has its own overflow:hidden (for the rounded
+     border on screen) - same bug, same fix, applied here too, since that's
+     what was clipping the Total column / bottom rows on print specifically. */
+  #print-mount .cv-invoice-paper,
+  #print-mount .sp-line-items-table,
+  #print-mount .inv-items-table {
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  #print-mount .cv-invoice-paper {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  #print-mount .cv-invoice-paper .cv-gst-header {
+    border-radius: 0 !important;
+  }
+
+  /* Reduce section padding in print so content has more room to actually
+     fit inside the printable area instead of forcing extra page breaks. */
+  #print-mount .cv-invoice-section,
+  #print-mount .inv-top,
+  #print-mount .inv-parties,
+  #print-mount .cv-invoice-paper .cv-gst-header,
+  #print-mount .cv-invoice-paper .cv-quote-header {
+    padding: 16px 18px !important;
+  }
+
+  /* Keep a table row, the totals box, the balance-due banner, or the
+     letterhead from splitting mid-element, without forcing an entire
+     section to jump to the next page if it doesn't have to - that's what
+     created the blank-page gaps previously. Also glue each table's header
+     row to the row right after it, so "Line Items" never prints as a lone
+     heading at the bottom of a page with the actual rows starting on the
+     next one. */
+  #print-mount .sp-line-row,
+  #print-mount .inv-items-row,
+  #print-mount .cv-totals-block,
+  #print-mount .inv-totals,
+  #print-mount .inv-balance-banner,
+  #print-mount .cv-gst-header,
+  #print-mount .cv-quote-header,
+  #print-mount .inv-top,
+  #print-mount .inv-parties {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  #print-mount .cv-section-head,
+  #print-mount .sp-line-head-view,
+  #print-mount .inv-items-head {
+    break-after: avoid;
+  }
+}

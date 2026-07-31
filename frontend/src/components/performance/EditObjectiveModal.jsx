@@ -5,18 +5,11 @@ const EditObjectiveModal = ({ isOpen, onClose, onSave, initialData }) => {
 
   useEffect(() => { if (initialData) setProgress(initialData.progress_percentage); }, [initialData]);
 
-  const handleSave = async () => {
-    // Await the PUT request so it completes before refreshing the table
-    const response = await fetch(`/api/performance_objectives/${initialData.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ progress_percentage: progress })
-    });
-    
-    if (response.ok) {
-      onSave(); // Refreshes the parent table
-      onClose();
-    }
+  const handleSave = () => {
+    // The parent (PerformancePage) now owns the actual PUT request, since
+    // it needs to go through the authenticated api client, not a raw
+    // fetch() with no token. This just reports the new value back.
+    onSave(initialData.id, progress);
   };
 
   if (!isOpen) return null;

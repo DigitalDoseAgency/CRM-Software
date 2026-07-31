@@ -23,11 +23,20 @@ const ROLE_META = {
   admin:    { label: "Administrator", color: "#6366f1", bg: "#eef2ff" },
   employee: { label: "Employee",      color: "#0369a1", bg: "#e0f2fe" },
   client:   { label: "Client",        color: "#0a7c42", bg: "#dcf5e9" },
+  manager:  { label: "Manager",       color: "#a93226", bg: "#fdecea" },
+  hr:       { label: "HR",            color: "#a93226", bg: "#fdecea" },
 };
+
+const GENDER_LABELS = { male: "Male", female: "Female", other: "Other" };
+
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
 
 const UserDetail = () => {
   const { id }   = useParams();
   const navigate = useNavigate();
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
   const [user, setUser]     = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -68,6 +77,8 @@ const UserDetail = () => {
 
   const avatarColor = getAvatarColor(user.fullname);
   const meta        = ROLE_META[user.role] || ROLE_META.employee;
+  const teams       = user.teams || [];
+  const roles       = user.roles || [];
 
   const formatDate = (d) => {
     if (!d) return "None";
@@ -90,17 +101,25 @@ const UserDetail = () => {
             <span className="ud-bc-sep">›</span>
             <span className="ud-bc-current">{user.fullname}</span>
           </div>
-          <div className="ud-topbar-actions">
-            <button className="ud-edit-btn">Edit</button>
-            <button className="ud-access-btn">Access</button>
-            <button className="ud-more-btn">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <circle cx="5" cy="12" r="1.5" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                <circle cx="19" cy="12" r="1.5" fill="currentColor" />
-              </svg>
-            </button>
-          </div>
+          {/* Edit/Access/Delete are admin/HR only - everyone else gets a
+              read-only view of this same page */}
+          {canManage && (
+            <div className="ud-topbar-actions">
+              <button className="ud-edit-btn" onClick={() => navigate("/users/" + id + "/edit")}>
+                Edit
+              </button>
+              <button className="ud-access-btn" onClick={() => navigate("/users/" + id + "/access")}>
+                Access
+              </button>
+              <button className="ud-more-btn">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <circle cx="5" cy="12" r="1.5" fill="currentColor" />
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                  <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="ud-content">
@@ -123,7 +142,7 @@ const UserDetail = () => {
                 </div>
                 <div className="ud-field">
                   <span className="ud-label">Title</span>
-                  <span className="ud-value">None</span>
+                  <span className="ud-value">{user.title || "None"}</span>
                 </div>
 
                 <div className="ud-field">
@@ -137,7 +156,7 @@ const UserDetail = () => {
 
                 <div className="ud-field">
                   <span className="ud-label">Gender</span>
-                  <span className="ud-value">Not Set</span>
+                  <span className="ud-value">{GENDER_LABELS[user.gender] || "Not Set"}</span>
                 </div>
                 <div className="ud-field" />
               </div>
@@ -155,23 +174,49 @@ const UserDetail = () => {
                 </div>
                 <div className="ud-field">
                   <span className="ud-label">Is Active</span>
-                  <div className="ud-checkbox-display">
-                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#22c55e" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
+                  <div className={"ud-checkbox-display" + (user.is_active ? "" : " ud-checkbox-display-inactive")}>
+                    {user.is_active ? (
+                      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#22c55e" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    ) : (
+                      <span style={{ color: "#d1d5db" }}>—</span>
+                    )}
                   </div>
                 </div>
                 <div className="ud-field">
                   <span className="ud-label">Teams</span>
-                  <span className="ud-value">None</span>
+                  {teams.length > 0 ? (
+                    <div className="ud-tag-row">
+                      {teams.map((t) => (
+                        <span
+                          key={t.id}
+                          className="ud-tag"
+                          onClick={() => navigate("/teams/" + t.id)}
+                        >
+                          {t.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="ud-value">None</span>
+                  )}
                 </div>
                 <div className="ud-field">
                   <span className="ud-label">Default Team</span>
-                  <span className="ud-value">None</span>
+                  <span className="ud-value">{user.default_team || "None"}</span>
                 </div>
                 <div className="ud-field">
                   <span className="ud-label">Roles</span>
-                  <span className="ud-value">None</span>
+                  {roles.length > 0 ? (
+                    <div className="ud-tag-row">
+                      {roles.map((r) => (
+                        <span key={r} className="ud-tag ud-tag-outline">{r}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="ud-value">None</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -200,13 +245,16 @@ const UserDetail = () => {
                 </div>
                 <div className="ud-meta-row">
                   <span className="ud-meta-label">Last Access</span>
-                  <span className="ud-meta-value">None</span>
+                  <span className="ud-meta-value">{formatDate(user.last_login)}</span>
                 </div>
               </div>
 
-              <button className="ud-delete-btn" onClick={handleDelete}>
-                Delete User
-              </button>
+              {/* Delete is admin/HR only */}
+              {canManage && (
+                <button className="ud-delete-btn" onClick={handleDelete}>
+                  Delete User
+                </button>
+              )}
             </div>
           </div>
 

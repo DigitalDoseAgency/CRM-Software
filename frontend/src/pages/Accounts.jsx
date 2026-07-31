@@ -10,8 +10,6 @@ import AddAccountModal from "../components/accounts/AddAccountModal";
 
 const EMPTY_FORM = {
   name: "", website: "", industry: "", email: "", phone: "", type: "Customer",
-  billing_street: "", billing_city: "", billing_state: "", billing_postal: "", billing_country: "",
-  shipping_street: "", shipping_city: "", shipping_state: "", shipping_postal: "", shipping_country: "",
   assigned_user: "", description: "",
 };
 

@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { createTask } from "../../api/tasks";
+import { useNavigate, useParams } from "react-router-dom";
+import { createTask, getTask, updateTask } from "../../api/tasks";
 import { getUsers }    from "../../api/users";
 import { getTeams }    from "../../api/teams";
 import { getAccounts } from "../../api/accounts";
 import { getContacts } from "../../api/contacts";
 import { getLeads }    from "../../api/leads";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUSES     = ["Planned","Not Started","In Process","Completed","Cancelled"];
 const PRIORITIES   = ["Normal","High","Low"];
@@ -36,6 +37,35 @@ const normalize = (arr, nameField = "name") =>
     ...o,
     name: o[nameField] || o.name || o.full_name || "",
   }));
+
+/* ── Spinner (self-contained, no external CSS needed) ── */
+const Spinner = ({ size = 16, color = "#c0392b", style = {} }) => (
+  <>
+    <span
+      style={{
+        display: "inline-block",
+        width: size, height: size,
+        border: `2px solid ${color}33`,
+        borderTopColor: color,
+        borderRadius: "50%",
+        animation: "dd-spin .7s linear infinite",
+        ...style,
+      }}
+    />
+    <style>{`@keyframes dd-spin { to { transform: rotate(360deg); } }`}</style>
+  </>
+);
+
+const PageSpinner = ({ label = "Loading..." }) => (
+  <div style={{
+    display: "flex", flexDirection: "column", alignItems: "center",
+    justifyContent: "center", gap: 12, padding: "80px 20px",
+    color: "#8a94a6", fontSize: 14, fontWeight: 600,
+  }}>
+    <Spinner size={26} />
+    {label}
+  </div>
+);
 
 /* ── Parent Modal ── */
 const ParentModal = ({ type, options, onSelect, onClose }) => {
@@ -174,10 +204,14 @@ const SelectField = ({ label, required, value, onSelect, options, placeholder = 
 /* ── CreateTask ── */
 const CreateTask = () => {
   const navigate = useNavigate();
+  const { id }   = useParams();
+  const isEdit   = Boolean(id);
   const [form, setForm]         = useState(EMPTY);
   const [errors, setErrors]     = useState({});
   const [saving, setSaving]     = useState(false);
+  const [loading, setLoading]   = useState(isEdit);
   const [showModal, setShowModal] = useState(false);
+  const { canManage, loading: permsLoading } = usePermissions();
 
   const [users,    setUsers]    = useState([]);
   const [teams,    setTeams]    = useState([]);
@@ -185,24 +219,57 @@ const CreateTask = () => {
   const [contacts, setContacts] = useState([]);
   const [leads,    setLeads]    = useState([]);
 
+  /* Block direct URL access (create or edit) for non admin/hr users */
   useEffect(() => {
-    fetch("http://localhost:5000/api/auth/me", {
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    })
-      .then((r) => r.json())
-      .then((u) => setForm((p) => ({
-        ...p,
-        assigned_user:    u.fullname || u.username || "",
-        assigned_user_id: u.id || "",
-      })))
-      .catch(() => {});
+    if (!permsLoading && !canManage) {
+      navigate("/tasks");
+    }
+  }, [permsLoading, canManage, navigate]);
+
+  useEffect(() => {
+    if (!isEdit) {
+      fetch("http://localhost:5000/api/auth/me", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      })
+        .then((r) => r.json())
+        .then((u) => setForm((p) => ({
+          ...p,
+          assigned_user:    u.fullname || u.username || "",
+          assigned_user_id: u.id || "",
+        })))
+        .catch(() => {});
+    } else {
+      getTask(id)
+        .then((r) => {
+          const t = r.data;
+          setForm((p) => ({
+            ...p,
+            title: t.title || "",
+            status: t.status || "Planned",
+            priority: t.priority || "Normal",
+            date_start: t.date_start || today,
+            time_start: t.time_start || nowH,
+            date_end: t.date_end || today,
+            time_end: t.time_end || endH,
+            description: t.description || "",
+            attachment: t.attachment || "",
+            parent_type: t.parent_type || "Account",
+            parent_name: t.parent_name || "",
+            assigned_user: t.assigned_user || "",
+            assigned_user_id: t.assigned_user_id || "",
+            teams: t.teams || "",
+          }));
+        })
+        .catch(() => alert("Failed to load task"))
+        .finally(() => setLoading(false));
+    }
 
     getUsers().then((r) => setUsers(normalize(r.data, "fullname").map((u) => ({ ...u, avatar: "#c0392b" })))).catch(() => {});
     getTeams().then((r) => setTeams(normalize(r.data, "name"))).catch(() => {});
     getAccounts().then((r) => setAccounts(normalize(r.data, "name"))).catch(() => {});
     getContacts().then((r) => setContacts(normalize(r.data, "full_name"))).catch(() => {});
     getLeads().then((r) => setLeads(normalize(r.data, "full_name"))).catch(() => {});
-  }, []);
+  }, [id, isEdit]);
 
   const parentOptions = {
     Account:     accounts,
@@ -224,14 +291,29 @@ const CreateTask = () => {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     try {
       setSaving(true);
-      await createTask(form);
-      navigate("/tasks");
+      if (isEdit) {
+        await updateTask(id, form);
+        navigate(`/tasks/${id}`);
+      } else {
+        await createTask(form);
+        navigate("/tasks");
+      }
     } catch (err) {
       alert(err.response?.data?.error || "Failed to save");
     } finally {
       setSaving(false);
     }
   };
+
+  if (permsLoading || loading) {
+    return (
+      <div className="tk-create-page">
+        <div className="tk-create-scroll">
+          <PageSpinner label={isEdit ? "Loading task..." : "Loading..."} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="tk-create-page">
@@ -241,7 +323,7 @@ const CreateTask = () => {
         <div className="tk-create-bc">
           <span className="tk-bc-link" onClick={() => navigate("/tasks")}>Task</span>
           <span className="tk-bc-sep">›</span>
-          <span className="tk-bc-curr">Create</span>
+          <span className="tk-bc-curr">{isEdit ? "Edit" : "Create"}</span>
         </div>
 
         <div className="tk-create-form">
@@ -394,10 +476,12 @@ const CreateTask = () => {
 
           {/* Actions */}
           <div className="tk-create-actions">
-            <button className="tk-save-btn" onClick={handleSave} disabled={saving}>
+            <button className="tk-save-btn" onClick={handleSave} disabled={saving}
+              style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+              {saving && <Spinner size={13} color="#fff" />}
               {saving ? "Saving..." : "Save"}
             </button>
-            <button className="tk-cancel-btn" onClick={() => navigate("/tasks")}>
+            <button className="tk-cancel-btn" onClick={() => navigate(isEdit ? `/tasks/${id}` : "/tasks")}>
               Cancel
             </button>
           </div>

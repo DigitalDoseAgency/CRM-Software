@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { createLead } from "../../api/leads";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const SALUTATIONS  = ["Mr.", "Ms.", "Mrs.", "Dr.", "Prof."];
 const PHONE_TYPES  = ["Mobile", "Office", "Fax", "Other"];
@@ -22,6 +23,14 @@ const CreateLead = () => {
   const [form, setForm]     = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const { canManage, loading: permsLoading } = usePermissions();
+
+  /* Block direct URL access for users who aren't allowed to add leads */
+  useEffect(() => {
+    if (!permsLoading && !canManage) {
+      navigate("/leads");
+    }
+  }, [permsLoading, canManage, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

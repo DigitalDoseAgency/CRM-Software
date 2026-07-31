@@ -1,12 +1,8 @@
-import axios from "axios";
+import api from "./axiosConfig";
 
-const BASE = "http://localhost:5000/api";
+const BASE = "/api/leads";
 
-const authHeaders = () => ({
-  headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-});
-
-export const getLeads    = ()         => axios.get(`${BASE}/leads`, authHeaders());
-export const createLead  = (data)     => axios.post(`${BASE}/leads`, data, authHeaders());
-export const updateLead  = (id, data) => axios.put(`${BASE}/leads/${id}`, data, authHeaders());
-export const deleteLead  = (id)       => axios.delete(`${BASE}/leads/${id}`, authHeaders());
+export const getLeads = (params) => api.get(BASE, { params });
+export const createLead = (data) => api.post(BASE, data);
+export const updateLead = (id, data) => api.put(`${BASE}/${id}`, data);
+export const deleteLead = (id) => api.delete(`${BASE}/${id}`);

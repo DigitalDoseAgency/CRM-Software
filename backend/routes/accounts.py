@@ -1,75 +1,76 @@
+from datetime import datetime
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required
 from extensions import db
 from models.account import Account
 from models.user import User
+from utils.activity_logger import log_activity, log_field_changes
+from utils.permissions import get_current_user, get_role, can_access_record, apply_owner_scope
 
 accounts_bp = Blueprint("accounts", __name__)
 
 
-def _ensure_owner(account, user_id):
-    """Utility to check if the user owns the account (Bypassed for local development)."""
-    # Temporarily returns True so historical placeholder values don't throw 403 blocks
-    return True
-
-
-def _matches_current_user(record_assigned_user, user):
-    if not record_assigned_user or not user:
-        return False
-    assigned = str(record_assigned_user).strip().lower()
-    return assigned in {
-        str(user.username).strip().lower(),
-        str(user.fullname).strip().lower(),
-    }
+def _actor_name(user_id):
+    u = User.query.get(user_id)
+    if not u:
+        return "Someone"
+    return getattr(u, "fullname", None) or getattr(u, "username", None) or "Someone"
 
 
 @accounts_bp.route("/accounts", methods=["GET"])
 @accounts_bp.route("/accounts/my", methods=["GET"])
 @jwt_required()
 def get_accounts():
-    user_id = get_jwt_identity()
-    current_user = User.query.get(user_id)
-    
-    # 1. Fetch all accounts from your Supabase database table
-    accounts = Account.query.order_by(Account.created_at.desc()).all()
+    user, user_id = get_current_user()
 
-    # 2. REMOVED strict restriction filtering so all 10 records show up inside the React layout
+    query = Account.query.order_by(Account.created_at.desc())
+    # admin/hr -> all accounts, manager -> team's accounts, employee -> own accounts
+    query = apply_owner_scope(query, Account, "user_id", user, user_id)
+
+    accounts = query.all()
     return jsonify([a.to_dict() for a in accounts]), 200
 
 
 @accounts_bp.route("/accounts", methods=["POST"])
 @jwt_required()
 def create_account():
-    user_id = get_jwt_identity()
+    user, user_id = get_current_user()
+    if get_role(user) not in {"admin", "hr", "superadmin"}:
+        return jsonify({"error": "Only admin or HR can create new accounts"}), 403
+
     data = request.get_json()
 
     if not data.get("name"):
         return jsonify({"error": "Account name is required"}), 400
 
+    account_name = data.get("name", "").strip()
+    current_year = datetime.utcnow().year
+    generated_credentials = f"{account_name}@{current_year}"
+
     account = Account(
-        user_id          = user_id,
-        name             = data.get("name", "").strip(),
-        website          = data.get("website", "").strip(),
-        industry         = data.get("industry", "").strip(),
-        email            = data.get("email", "").strip(),
-        phone            = data.get("phone", "").strip(),
-        type             = data.get("type", "Customer"),
-        billing_street   = data.get("billing_street", "").strip(),
-        billing_city     = data.get("billing_city", "").strip(),
-        billing_state    = data.get("billing_state", "").strip(),
-        billing_postal   = data.get("billing_postal", "").strip(),
-        billing_country  = data.get("billing_country", "").strip(),
-        shipping_street  = data.get("shipping_street", "").strip(),
-        shipping_city    = data.get("shipping_city", "").strip(),
-        shipping_state   = data.get("shipping_state", "").strip(),
-        shipping_postal  = data.get("shipping_postal", "").strip(),
-        shipping_country = data.get("shipping_country", "").strip(),
-        assigned_user    = data.get("assigned_user", "").strip(),
-        description      = data.get("description", "").strip(),
+        user_id                = user_id,
+        name                   = account_name,
+        website                = data.get("website", "").strip(),
+        industry               = data.get("industry", "").strip(),
+        email                  = data.get("email", "").strip(),
+        phone                  = data.get("phone", "").strip(),
+        type                   = data.get("type", "Customer"),
+        assigned_user          = data.get("assigned_user", "").strip(),
+        description            = data.get("description", "").strip(),
+        mobile_app_credentials = generated_credentials,
     )
 
     db.session.add(account)
     db.session.commit()
+
+    log_activity(
+        actor_id=user_id,
+        actor_name=_actor_name(user_id),
+        action="created",
+        entity_type="Account",
+        entity_id=account.id,
+        entity_name=account.name,
+    )
 
     return jsonify(account.to_dict()), 201
 
@@ -78,24 +79,43 @@ def create_account():
 @accounts_bp.route("/accounts/<int:account_id>", methods=["PUT"])
 @jwt_required()
 def update_account(account_id):
-    user_id = get_jwt_identity()
+    user, user_id = get_current_user()
+    if get_role(user) not in {"admin", "hr", "superadmin"}:
+        return jsonify({"error": "Only admin or HR can edit accounts"}), 403
+
     account = Account.query.get_or_404(account_id)
-    
-    if not _ensure_owner(account, user_id):
-        return jsonify({"error": "Unauthorized"}), 403
-        
+
     data = request.get_json()
+
+    tracked_fields = [
+        "name", "website", "industry", "email", "phone", "type",
+        "assigned_user",
+    ]
+    before = {f: getattr(account, f) for f in tracked_fields}
 
     for field in [
         "name", "website", "industry", "email", "phone", "type",
-        "billing_street", "billing_city", "billing_state", "billing_postal", "billing_country",
-        "shipping_street", "shipping_city", "shipping_state", "shipping_postal", "shipping_country",
         "assigned_user", "description",
     ]:
         if field in data:
             setattr(account, field, data[field])
 
     db.session.commit()
+
+    changes = [
+        (f, before[f], getattr(account, f))
+        for f in tracked_fields
+        if str(before[f]) != str(getattr(account, f))
+    ]
+    log_field_changes(
+        actor_id=user_id,
+        actor_name=_actor_name(user_id),
+        entity_type="Account",
+        entity_id=account.id,
+        entity_name=account.name,
+        changes=changes,
+    )
+
     return jsonify(account.to_dict()), 200
 
 
@@ -103,12 +123,23 @@ def update_account(account_id):
 @accounts_bp.route("/accounts/<int:account_id>", methods=["DELETE"])
 @jwt_required()
 def delete_account(account_id):
-    user_id = get_jwt_identity()
+    user, user_id = get_current_user()
+    if get_role(user) not in {"admin", "hr", "superadmin"}:
+        return jsonify({"error": "Only admin or HR can delete accounts"}), 403
+
     account = Account.query.get_or_404(account_id)
-    
-    if not _ensure_owner(account, user_id):
-        return jsonify({"error": "Unauthorized"}), 403
-        
+
+    account_name = account.name
     db.session.delete(account)
     db.session.commit()
+
+    log_activity(
+        actor_id=user_id,
+        actor_name=_actor_name(user_id),
+        action="deleted",
+        entity_type="Account",
+        entity_id=account_id,
+        entity_name=account_name,
+    )
+
     return jsonify({"message": "Account deleted"}), 200

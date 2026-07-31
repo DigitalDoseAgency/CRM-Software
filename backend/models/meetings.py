@@ -34,6 +34,9 @@ class Meeting(db.Model):
     attendees_leads         = db.Column(db.Text, default="[]")
     attendees_opportunities = db.Column(db.Text, default="[]")
 
+    # NEW: who is following this meeting (list of user ids, same JSON-string pattern as attendees)
+    followers        = db.Column(db.Text, default="[]")
+
     @staticmethod
     def _parse_ids(value):
         """Parse stored JSON string back to list of string IDs"""
@@ -91,6 +94,13 @@ class Meeting(db.Model):
     def get_attendees_opportunities(self):
         return self._parse_ids(self.attendees_opportunities)
 
+    # NEW: followers getter/setter
+    def set_followers(self, ids):
+        self.followers = self._dump_ids(ids)
+
+    def get_followers(self):
+        return self._parse_ids(self.followers)
+
     def to_dict(self):
         return {
             "id":               self.id,
@@ -117,6 +127,7 @@ class Meeting(db.Model):
             "attendees_contacts":      self.get_attendees_contacts(),
             "attendees_leads":         self.get_attendees_leads(),
             "attendees_opportunities": self.get_attendees_opportunities(),
+            "followers":        self.get_followers(),
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }

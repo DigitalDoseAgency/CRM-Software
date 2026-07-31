@@ -9,8 +9,8 @@ const defaultTabs = [
   "Sales Manager",
 ];
 
-const TabsBar = () => {
-  const [activeTab, setActiveTab] = useState("My Homepage");
+// Added activeTab and setActiveTab as props
+const TabsBar = ({ activeTab, setActiveTab }) => {
   const [tabs, setTabs] = useState(defaultTabs);
   const [editing, setEditing] = useState(false);
 
@@ -37,7 +37,7 @@ const TabsBar = () => {
         return (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => setActiveTab(tab)} // This now updates the Dashboard state
             style={{
               display: "flex",
               alignItems: "center",
@@ -68,13 +68,8 @@ const TabsBar = () => {
         );
       })}
 
-      {/* Right actions */}
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 2 }}>
-        <button
-          onClick={() => setEditing(!editing)}
-          style={tabIconBtn}
-          title="Edit tabs"
-        >
+        <button onClick={() => setEditing(!editing)} style={tabIconBtn} title="Edit tabs">
           <Pencil size={15} />
         </button>
         <button style={tabIconBtn}>

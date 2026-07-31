@@ -10,6 +10,11 @@ import LeaveCreateModal from '../components/leaves/LeaveCreateModal';
 import LeavesUserView from '../components/leaves/LeavesUserView';
 import '../styles/leaves.css';
 
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
+
 const PageLoader = ({ name }) => (
   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '50px' }}>
     <div style={{ 
@@ -25,7 +30,9 @@ const PageLoader = ({ name }) => (
 const LeavesPage = () => {
   const [leavesData, setLeavesData] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
+
   const [viewMode, setViewMode] = useState('table'); 
   const [searchTerm, setSearchTerm] = useState('');
   
@@ -155,6 +162,7 @@ const LeavesPage = () => {
           {viewMode === 'table' && (
             <LeavesTable 
               data={filteredLeaves} 
+              canManage={canManage}
               onView={setViewingLeave} onEdit={setEditingLeave}
               onApprove={handleApprove} onReject={handleReject} onDelete={handleDelete}
             />

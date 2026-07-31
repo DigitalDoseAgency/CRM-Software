@@ -31,3 +31,9 @@ export const deleteMeeting = async (id) => {
   const res = await axios.delete(`${BASE}/meetings/${id}`, authHeaders());
   return res.data;
 };
+
+// NEW: toggle follow/unfollow for the logged-in user
+export const toggleFollowMeeting = async (id) => {
+  const res = await axios.post(`${BASE}/meetings/${id}/follow`, {}, authHeaders());
+  return res.data;
+};

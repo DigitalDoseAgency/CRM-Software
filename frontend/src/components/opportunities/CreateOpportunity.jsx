@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { createOpportunity } from "../../api/opportunities";
 import { getAccounts } from "../../api/accounts";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STAGES = ["Prospecting", "Qualification", "Proposal", "Negotiation", "Closed Won", "Closed Lost"];
 const LEAD_SOURCES = ["Call", "Email", "Existing Customer", "Partner", "Public Relation", "Website", "Campaign", "Others"];
@@ -19,6 +20,14 @@ const CreateOpportunity = () => {
   const [errors, setErrors]   = useState({});
   const [saving, setSaving]   = useState(false);
   const [accounts, setAccounts] = useState([]);
+  const { canManage, loading: permsLoading } = usePermissions();
+
+  /* Block direct URL access for users who aren't allowed to create opportunities */
+  useEffect(() => {
+    if (!permsLoading && !canManage) {
+      navigate("/opportunities");
+    }
+  }, [permsLoading, canManage, navigate]);
 
   useEffect(() => {
     getAccounts()

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getMeeting, deleteMeeting } from "../../api/meetings";
+import { getMeeting, deleteMeeting, toggleFollowMeeting } from "../../api/meetings";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUS_META = {
   "Planned":  { color: "#0369a1", bg: "#e0f2fe" },
@@ -149,13 +150,73 @@ const MeetingDetail = () => {
   const navigate = useNavigate();
   const [meeting, setMeeting] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [following, setFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     getMeeting(id)
-      .then((r) => setMeeting(r))        // ✅ FIXED: was r.data
+      .then((r) => setMeeting(r))
       .catch(() => setMeeting(null))
       .finally(() => setLoading(false));
+
+    fetch("http://localhost:5000/api/auth/me", {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    })
+      .then((r) => r.json())
+      .then((u) => setCurrentUserId(u.id))
+      .catch(() => {});
   }, [id]);
+
+  useEffect(() => {
+    if (meeting && currentUserId) {
+      const ids = (meeting.followers || []).map((f) => String(f.id));
+      setFollowing(ids.includes(String(currentUserId)));
+    }
+  }, [meeting, currentUserId]);
+
+  const handleFollow = async () => {
+    if (followBusy) return;
+    try {
+      setFollowBusy(true);
+      const r = await toggleFollowMeeting(id);
+      setFollowing(r.following);
+      setMeeting((m) => ({ ...m, followers: r.followers }));
+    } catch {
+      alert("Failed to update follow status");
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  const handleSendInvitations = () => {
+    const attendees = [
+      ...(meeting.attendees_users || []),
+      ...(meeting.attendees_contacts || []),
+      ...(meeting.attendees_leads || []),
+    ];
+    const emails = attendees.map((a) => a.email).filter(Boolean);
+
+    if (emails.length === 0) {
+      alert("None of the attendees have an email on file, so there's nothing to send invitations to.");
+      return;
+    }
+
+    const subject = encodeURIComponent(`Invitation: ${meeting.title}`);
+    const when = meeting.date_start
+      ? `${meeting.date_start}${meeting.time_start ? " " + meeting.time_start : ""}`
+      : "TBD";
+    const bodyLines = [
+      `You're invited to "${meeting.title}".`,
+      `When: ${when}`,
+      meeting.meeting_link ? `Join link: ${meeting.meeting_link}` : "",
+      meeting.description ? `\n${meeting.description}` : "",
+    ].filter(Boolean);
+    const body = encodeURIComponent(bodyLines.join("\n"));
+
+    window.location.href = `mailto:${emails.join(",")}?subject=${subject}&body=${body}`;
+  };
 
   const handleDelete = async () => {
     if (!window.confirm("Delete this meeting?")) return;
@@ -200,13 +261,13 @@ const MeetingDetail = () => {
             <span className="md-bc-current">{meeting.title}</span>
           </div>
           <div className="md-topbar-right">
-            <button className="md-follow-btn">
+            <button className="md-follow-btn" onClick={handleFollow} disabled={followBusy}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
-              Follow
+              {following ? "Following" : "Follow"}
             </button>
-            <button className="md-invite-btn">Send Invitations</button>
+            <button className="md-invite-btn" onClick={handleSendInvitations}>Send Invitations</button>
             <button className="md-tentative-btn">
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -216,11 +277,13 @@ const MeetingDetail = () => {
           </div>
         </div>
 
-        {/* Action bar */}
+        {/* Action bar — Edit button restricted to Admin and HR */}
         <div className="md-actionbar">
-          <button className="md-edit-btn" onClick={() => navigate(`/meetings/${id}/edit`)}>
-            Edit
-          </button>
+          {canManage && (
+            <button className="md-edit-btn" onClick={() => navigate(`/meetings/${id}/edit`)}>
+              Edit
+            </button>
+          )}
           <button className="md-more-btn">
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="5"  cy="12" r="1.5" fill="currentColor"/>
@@ -404,6 +467,13 @@ const MeetingDetail = () => {
               <div className="md-divider" />
 
               <div className="md-right-section">
+                <span className="md-right-label">Followers</span>
+                <AttendeeChips items={meeting.followers} />
+              </div>
+
+              <div className="md-divider" />
+
+              <div className="md-right-section">
                 <span className="md-right-label md-attendees-hdr">Attendees</span>
               </div>
 
@@ -429,9 +499,11 @@ const MeetingDetail = () => {
 
               <div className="md-divider" />
 
-              <button className="md-delete-btn" onClick={handleDelete}>
-                Delete Meeting
-              </button>
+              {canManage && (
+                <button className="md-delete-btn" onClick={handleDelete}>
+                  Delete Meeting
+                </button>
+              )}
 
             </div>
           </div>

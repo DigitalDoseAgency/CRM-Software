@@ -14,8 +14,8 @@ class Campaign(db.Model):
 
     budget = db.Column(db.Float)
 
-    assigned_user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
-    team_id = db.Column(db.Integer, db.ForeignKey("teams.id"))
+    assigned_user_id = db.Column(db.String(36))
+    team_id = db.Column(db.String(36))
 
     description = db.Column(db.Text)
 

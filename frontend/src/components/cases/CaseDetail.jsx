@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getCases } from "../../api/cases";
+import { getCases, updateCase } from "../../api/cases";
+import AddCaseModal from "./AddCase";
+import { usePermissions } from "../../hooks/usePermissions";
 import "../../styles/case-details.css";
 
 /* ══════════════════════════════════════════
@@ -237,6 +239,12 @@ const CaseDetail = () => {
   const navigate = useNavigate();
   const [caseData, setCaseData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { canManage } = usePermissions();
+
+  // ── Edit modal state ──
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editForm, setEditForm] = useState({});
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const fetchCase = async () => {
@@ -252,6 +260,41 @@ const CaseDetail = () => {
     };
     fetchCase();
   }, [id]);
+
+  const handleOpenEdit = () => {
+    if (!caseData) return;
+    // Pre-fill using the same field names AddCaseModal/the backend expect —
+    // account_id/assigned_user_id (raw ids), not the resolved display names.
+    setEditForm({
+      title: caseData.title || "",
+      type: caseData.type || "Question",
+      status: caseData.status || "New",
+      priority: caseData.priority || "Normal",
+      contact: caseData.contact || "",
+      assigned_user_id: caseData.assigned_user_id || "",
+      account_id: caseData.account_id || "",
+      description: caseData.description || "",
+    });
+    setShowEditModal(true);
+  };
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleEditSave = async () => {
+    try {
+      setSaving(true);
+      const res = await updateCase(id, editForm);
+      setCaseData(res.data); // backend re-resolves assigned_user / account_name for us
+      setShowEditModal(false);
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed to update case");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading)
     return (
@@ -292,7 +335,9 @@ const CaseDetail = () => {
             <span className="cd-breadcrumb-sep">›</span>
             <span className="cd-breadcrumb-current">{caseData.title}</span>
           </div>
-          <button className="cd-edit-btn">Edit</button>
+          {canManage && (
+            <button className="cd-edit-btn" onClick={handleOpenEdit}>Edit</button>
+          )}
         </div>
 
         <div className="cd-content">
@@ -369,7 +414,17 @@ const CaseDetail = () => {
               </div>
               <div className="cd-meta-row">
                 <span className="cd-meta-label">Created</span>
-                <span className="cd-meta-value">14 Sep, 2023 07:45</span>
+                <span className="cd-meta-value">
+                  {caseData.created_at
+                    ? new Date(caseData.created_at).toLocaleString(undefined, {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : "—"}
+                </span>
               </div>
               <div className="cd-meta-row">
                 <span className="cd-meta-label">Followers</span>
@@ -394,6 +449,18 @@ const CaseDetail = () => {
           </div>
         </div>
       </div>
+
+      {showEditModal && (
+        <AddCaseModal
+          isOpen={showEditModal}
+          title="Edit Case"
+          form={editForm}
+          saving={saving}
+          onChange={handleEditChange}
+          onSave={handleEditSave}
+          onClose={() => setShowEditModal(false)}
+        />
+      )}
     </div>
   );
 };

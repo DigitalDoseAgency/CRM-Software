@@ -1,0 +1,74 @@
+/* Stage badges */
+.pt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.pt-badge-todo { background: #f1f5f9; color: #64748b; }
+.pt-badge-progress { background: #eff6ff; color: #2563eb; }
+.pt-badge-done { background: #ecfdf5; color: #059669; }
+
+/* Priority pills */
+.pt-pri {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pt-pri::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pt-pri-low { background: #f8fafc; color: #94a3b8; }
+.pt-pri-normal { background: #f6f8ff; color: #6366f1; }
+.pt-pri-high { background: #fff7ed; color: #ea580c; }
+.pt-pri-urgent { background: rgba(192, 57, 43, 0.08); color: #c0392b; }
+
+/* Stage filter dropdown, styled to match your search/button controls */
+.pt-stage-select {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid #e4e7f2;
+  background: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+
+.pt-stage-select:focus {
+  outline: none;
+  border-color: rgba(192, 57, 43, 0.4);
+}
+
+/* Flat task table grid: checkbox / Name / Project / Stage / Timeline / Priority */
+.pt-row {
+  display: grid;
+  grid-template-columns: 32px 2fr 1.4fr 1fr 1.4fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.pt-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

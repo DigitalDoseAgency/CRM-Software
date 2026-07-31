@@ -30,6 +30,15 @@ from routes.appreciations import appreciations_bp
 from routes.performance_routes import performance_bp
 from routes.payroll_routes import payroll_bp
 from routes.recruitment_routes import recruitment_bp
+from routes.analytics import analytics_bp
+from routes.sales_targets import sales_targets_bp
+from routes.projects import projects_bp
+from routes.project_tasks import project_tasks_bp
+from routes.reports import reports_bp
+from routes.activity import activity_bp
+from routes.working_time_calendars import working_time_calendars_bp
+from routes.sales_purchases import sales_purchases_bp
+from routes.admin import admin_bp
 
 ALLOWED_ORIGINS = [
     "http://localhost:3000",
@@ -97,6 +106,15 @@ def create_app():
     app.register_blueprint(performance_bp, url_prefix="/api")
     app.register_blueprint(payroll_bp, url_prefix='/api')
     app.register_blueprint(recruitment_bp, url_prefix='/api')
+    app.register_blueprint(analytics_bp, url_prefix='/api')
+    app.register_blueprint(sales_targets_bp, url_prefix='/api')
+    app.register_blueprint(projects_bp, url_prefix='/api')
+    app.register_blueprint(project_tasks_bp, url_prefix='/api')
+    app.register_blueprint(reports_bp, url_prefix='/api/reports')
+    app.register_blueprint(activity_bp, url_prefix='/api')
+    app.register_blueprint(working_time_calendars_bp, url_prefix='/api')
+    app.register_blueprint(sales_purchases_bp, url_prefix='/api/sales')
+    app.register_blueprint(admin_bp, url_prefix='/api/admin')
 
     @app.route("/")
     def home():

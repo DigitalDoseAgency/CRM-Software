@@ -1,0 +1,277 @@
+@import "./campaigns.css";
+
+/* --- Small inline spinner for Save/Delete buttons --- */
+@keyframes st-spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 7px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  animation: st-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+/* --- Contacts / Leads / Accounts multi-select picker (drawer) --- */
+.st-multiselect {
+  position: relative;
+}
+
+.st-multiselect-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #0f172a;
+  background: #ffffff;
+  cursor: pointer;
+  user-select: none;
+}
+
+.st-multiselect-trigger.is-disabled {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.st-multiselect-placeholder {
+  color: #94a3b8;
+}
+
+.st-multiselect-chevron {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.st-multiselect-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+  z-index: 60;
+  padding: 6px 0;
+}
+
+.st-multiselect-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.st-multiselect-option:hover {
+  background: #fdf3f1;
+}
+
+.st-multiselect-option input[type="checkbox"] {
+  accent-color: #c0392b;
+  cursor: pointer;
+}
+
+.st-multiselect-empty {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* Sales Target — table row layout (7 columns instead of campaigns' 5) */
+
+.st-table .st-row {
+  grid-template-columns: 44px 1.6fr 1.3fr 1.2fr 1.2fr 0.9fr 1.3fr;
+}
+
+.st-assigned-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-assigned-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.st-assigned-team {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.st-amounts-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.st-amounts-sep {
+  color: #cbd5e1;
+  font-weight: 400;
+}
+
+.st-progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-progress-pct {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  min-width: 34px;
+}
+
+/* Progress bar, shared between table row and detail view */
+
+.st-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.st-progress-track-sm {
+  height: 6px;
+  flex: 1;
+}
+
+.st-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.st-progress-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Status badges */
+
+.st-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.st-badge-active {
+  color: #0f766e;
+  background: #ccfbf1;
+}
+
+.st-badge-completed {
+  color: #0a7c42;
+  background: #dcf5e9;
+}
+
+.st-badge-missed {
+  color: #c0392b;
+  background: #fdecea;
+}
+
+/* Drawer textarea (plain, no rich text editor for this form) */
+
+.st-textarea {
+  padding: 10px 12px;
+  border: 1px solid #f1d0cb;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  resize: vertical;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.st-textarea:focus {
+  border-color: #c0392b;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1);
+}
+
+.st-textarea:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .st-table .st-row {
+    grid-template-columns: 32px 1.4fr 1fr 1fr 1fr 0.8fr 1fr;
+    font-size: 12.5px;
+  }
+}
+
+/* Extra section-dot colors for the detail view's related lists
+   (cv-dot-green / cv-dot-pink already exist from campaigns.css) */
+
+.cv-dot-blue {
+  background: #2563eb;
+}
+
+.cv-dot-amber {
+  background: #e08a3f;
+}
+
+/* Overview stat cards in the detail view sidebar */
+
+.st-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.st-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fdf3f1;
+  border: 1px solid #f1d0cb;
+}
+
+.st-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.st-stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}

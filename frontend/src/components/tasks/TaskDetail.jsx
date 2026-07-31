@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getTask, deleteTask } from "../../api/tasks";
 import { updateTask } from "../../api/tasks";
+import { usePermissions } from "../../hooks/usePermissions";
 
 
 const STATUS_META = {
@@ -18,12 +19,31 @@ const PRIORITY_META = {
   "Low":    { color: "#0369a1", bg: "#e0f2fe" },
 };
 
+const Spinner = ({ size = 16, color = "#c0392b", style = {} }) => (
+  <>
+    <span
+      style={{
+        display: "inline-block",
+        width: size, height: size,
+        border: `2px solid ${color}33`,
+        borderTopColor: color,
+        borderRadius: "50%",
+        animation: "dd-spin .7s linear infinite",
+        ...style,
+      }}
+    />
+    <style>{`@keyframes dd-spin { to { transform: rotate(360deg); } }`}</style>
+  </>
+);
+
 const TaskDetail = () => {
   const { id }   = useParams();
   const navigate = useNavigate();
   const [task, setTask]     = useState(null);
   const [loading, setLoading] = useState(true);
   const [showMore, setShowMore] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     getTask(id)
@@ -35,9 +55,14 @@ const TaskDetail = () => {
   const handleDelete = async () => {
     if (!window.confirm("Delete this task?")) return;
     try {
+      setDeleting(true);
       await deleteTask(id);
       navigate("/tasks");
-    } catch { alert("Failed to delete"); }
+    } catch {
+      alert("Failed to delete");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   if (loading) return (
@@ -84,7 +109,11 @@ const TaskDetail = () => {
             <span className="tk-bc-sep">›</span>
             <span className="tk-bc-curr">{task.title}</span>
           </div>
-          <button className="tk-edit-btn">Edit</button>
+          {canManage && (
+            <button className="tk-edit-btn" onClick={() => navigate(`/tasks/${id}/edit`)}>
+              Edit
+            </button>
+          )}
         </div>
 
         <div className="tk-detail-content">
@@ -176,7 +205,11 @@ const TaskDetail = () => {
 
             {/* Action buttons */}
             <div className="tk-action-row">
-              <button className="tk-edit-sm">Edit</button>
+              {canManage && (
+                <button className="tk-edit-sm" onClick={() => navigate(`/tasks/${id}/edit`)}>
+                  Edit
+                </button>
+              )}
               <div className="tk-more-wrap">
                 <button className="tk-more-sm"
                   onClick={() => setShowMore((v) => !v)}>
@@ -189,7 +222,13 @@ const TaskDetail = () => {
                 </button>
                 {showMore && (
                   <div className="tk-more-menu">
-                    <button onClick={handleDelete}>Remove</button>
+                    {canManage && (
+                      <button onClick={handleDelete} disabled={deleting}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                        {deleting && <Spinner size={12} />}
+                        {deleting ? "Removing..." : "Remove"}
+                      </button>
+                    )}
                     <button>Duplicate</button>
                     <button onClick={() => {
                       updateTask && navigate("/tasks");

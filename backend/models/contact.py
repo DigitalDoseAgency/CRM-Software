@@ -18,7 +18,11 @@ class Contact(db.Model):
     assigned_to    = db.Column(db.String(100))
     team           = db.Column(db.String(100))
     description    = db.Column(db.Text)
-    photo_url      = db.Column(db.String(500))
+    # Was String(500) - too small once a photo is uploaded, since the
+    # frontend stores the image as a base64 data URL (easily thousands
+    # of characters), causing "value too long for type character
+    # varying(500)" and killing the whole save. Text has no length cap.
+    photo_url      = db.Column(db.Text)
     created_at     = db.Column(db.DateTime, default=datetime.utcnow)
 
     account = db.relationship("Account", backref="contacts", lazy=True)

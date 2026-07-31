@@ -23,8 +23,13 @@ const getAvatarColor = (name) => {
   return AVATAR_COLORS[idx];
 };
 
-const UsersTable = ({ users, loading }) => {
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
+
+const UsersTable = ({ users, loading, currentUserId }) => {
   const navigate = useNavigate();
+  const canOpenAny = CAN_MANAGE_ROLES.includes(getCurrentRole());
 
   if (loading) {
     return (
@@ -40,9 +45,11 @@ const UsersTable = ({ users, loading }) => {
       <table className="users-table">
         <thead>
           <tr>
-            <th className="u-col-check">
-              <input type="checkbox" />
-            </th>
+            {canOpenAny && (
+              <th className="u-col-check">
+                <input type="checkbox" />
+              </th>
+            )}
             <th className="u-col-name">Name</th>
             <th className="u-col-username">User Name</th>
             <th className="u-col-title">Role</th>
@@ -56,18 +63,28 @@ const UsersTable = ({ users, loading }) => {
             const meta        = ROLE_META[u.role] || ROLE_META.employee;
             const avatarColor = getAvatarColor(u.fullname);
 
+            // Admin/hr can open anyone. Everyone else can only open their
+            // own row - other rows are visible but not clickable at all,
+            // rather than navigating to a dead-end "not found" page.
+            const isOwnRow = currentUserId && String(u.id) === String(currentUserId);
+            const isClickable = canOpenAny || isOwnRow;
+
             return (
               <tr
                 key={u.id}
-                className="u-row"
-                onClick={() => navigate("/users/" + u.id)}
+                className={"u-row" + (isClickable ? "" : " u-row-locked")}
+                onClick={isClickable ? () => navigate("/users/" + u.id) : undefined}
+                style={isClickable ? undefined : { cursor: "default" }}
+                title={isClickable ? undefined : "You can only view your own profile"}
               >
-                <td className="u-col-check">
-                  <input
-                    type="checkbox"
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                </td>
+                {canOpenAny && (
+                  <td className="u-col-check">
+                    <input
+                      type="checkbox"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </td>
+                )}
 
                 <td className="u-col-name">
                   <div className="u-name-cell">
@@ -115,14 +132,16 @@ const UsersTable = ({ users, loading }) => {
                 </td>
 
                 <td className="u-col-action">
-                  <button
-                    className="u-row-action"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
+                  {isClickable && (
+                    <button
+                      className="u-row-action"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                  )}
                 </td>
               </tr>
             );

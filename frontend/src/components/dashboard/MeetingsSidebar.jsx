@@ -1,6 +1,6 @@
 import { Video, User } from "lucide-react";
 
-const MeetingsSidebar = ({ meetings = [] }) => {
+const MeetingsSidebar = ({ meetings = [], onShowAll }) => {
   return (
     <div className="meetings-sidebar">
 
@@ -57,7 +57,7 @@ const MeetingsSidebar = ({ meetings = [] }) => {
 
       </div>
 
-      <button className="show-all-btn">Show All →</button>
+      <button className="show-all-btn" onClick={onShowAll}>Show All →</button>
 
     </div>
   );

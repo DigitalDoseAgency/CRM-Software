@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/tasks.css";
 import { getTasks } from "../api/tasks";
+import { usePermissions } from "../hooks/usePermissions";
 
 const STATUS_META = {
   "Planned":     { color: "#0369a1", bg: "#e0f2fe" },
@@ -103,6 +104,7 @@ const Tasks = () => {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(new Set());
   const [hovered, setHovered] = useState(null);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     getTasks()
@@ -147,12 +149,14 @@ const Tasks = () => {
         <div className="tk-left-panel">
           <div className="tk-topbar">
             <h2 className="tk-page-title">Tasks</h2>
-            <button className="tk-create-btn" onClick={() => navigate("/tasks/create")}>
-              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              New Task
-            </button>
+            {canManage && (
+              <button className="tk-create-btn" onClick={() => navigate("/tasks/create")}>
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                New Task
+              </button>
+            )}
           </div>
 
           <div className="tk-toolbar">

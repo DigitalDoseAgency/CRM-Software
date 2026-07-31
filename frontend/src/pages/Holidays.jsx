@@ -1,13 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import AddHolidayModal from "../components/holidays/AddHolidayModal";
+import { getCurrentUser } from "../api/employees";
 import { Search, Plus, Check } from "lucide-react";
 import "../styles/calendar.css";
+import "../styles/holidays.css";
+
 /* ─────────────────────────────────────────
    CONFIG & NORMALIZERS
 ───────────────────────────────────────── */
-const HOUR_HEIGHT_PX = 56;
-const TOTAL_HEIGHT   = HOUR_HEIGHT_PX * 24;
+const ADMIN_ROLES = ["admin", "hr", "superadmin"];
 
 // Normalizes Flask Holiday Data into your Custom Event Format
 const holidayToEvent = (h) => {
@@ -15,7 +17,7 @@ const holidayToEvent = (h) => {
   const d = new Date(h.date);
   // Add timezone offset so it doesn't drift back a day
   d.setMinutes(d.getMinutes() + d.getTimezoneOffset());
-  
+
   return {
     id:        `holiday-${h.id}`,
     title:     h.title || h.name || "Holiday",
@@ -23,8 +25,8 @@ const holidayToEvent = (h) => {
     all_day:   true,  // Holidays are always all-day!
     startDate: d,
     endDate:   null,
-    color:     "#4285f4",
-    bg:        "rgba(66, 133, 244, 0.15)",
+    color:     "#c0392b",
+    bg:        "rgba(192, 57, 43, 0.1)",
   };
 };
 
@@ -36,8 +38,6 @@ const MONTH_NAMES = [
   "January","February","March","April","May","June",
   "July","August","September","October","November","December",
 ];
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2,"0") + ":00");
-
 const startOfWeek = (date) => {
   const d = new Date(date);
   d.setDate(d.getDate() - d.getDay());
@@ -49,8 +49,6 @@ const isSameDay = (a, b) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth()    === b.getMonth()    &&
   a.getDate()     === b.getDate();
-
-const timeToPx = (h, m) => ((h * 60 + m) / (24 * 60)) * TOTAL_HEIGHT;
 
 const useNow = () => {
   const [now, setNow] = useState(new Date());
@@ -167,10 +165,30 @@ const HolidayPage = () => {
   const [current, setCurrent] = useState(new Date());
   const [events, setEvents]   = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Custom states for Holiday Page
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Who's logged in — determines whether Add/Mark-Default buttons show at all.
+  const [currentUser, setCurrentUser] = useState(null);
+  const [userLoading, setUserLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        const res = await getCurrentUser();
+        setCurrentUser(res.data?.user || res.data);
+      } catch (err) {
+        console.error("Failed to fetch current user:", err);
+      } finally {
+        setUserLoading(false);
+      }
+    };
+    fetchMe();
+  }, []);
+
+  const isAdmin = currentUser && ADMIN_ROLES.includes(String(currentUser.role).toLowerCase());
 
   const weekStart = startOfWeek(current);
 
@@ -182,7 +200,7 @@ const HolidayPage = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = Array.isArray(res.data) ? res.data : [];
-      
+
       // Transform DB holidays using the normalizer
       const all = data.map(holidayToEvent);
       setEvents(all);
@@ -217,49 +235,56 @@ const HolidayPage = () => {
   const filteredEvents = events.filter(e => e.title.toLowerCase().includes(searchTerm.toLowerCase()));
 
   return (
-    <div style={{ padding: '24px', background: '#f1f5f9', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-      
-      <AddHolidayModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        onSuccess={() => { setIsModalOpen(false); fetchHolidays(); }} 
-      />
+    <div className="holiday-page-wrap">
+
+      {isModalOpen && isAdmin && (
+        <AddHolidayModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSuccess={() => { setIsModalOpen(false); fetchHolidays(); }}
+        />
+      )}
 
       {/* Page Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ margin: 0, fontSize: '22px', color: '#1e293b' }}>Holiday</h2>
-        <span style={{ fontSize: '13px', color: '#64748b' }}>Home • Holiday</span>
+      <div className="page-header">
+        <h2>Holiday</h2>
+        <span>Home • Holiday</span>
       </div>
 
       {/* Search Bar Row */}
-      <div style={{ background: '#fff', padding: '16px 24px', border: '1px solid #e2e8f0', borderRadius: '8px 8px 0 0', display: 'flex' }}>
-        <div style={{ position: 'relative', width: '300px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-          <input 
-            type="text" 
-            placeholder="Start typing to search" 
+      <div className="search-bar-row">
+        <div className="search-input-wrap">
+          <Search size={16} className="search-icon" />
+          <input
+            type="text"
+            placeholder="Start typing to search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: '100%', padding: '10px 12px 10px 36px', border: '1px solid #cbd5e1', borderRadius: '6px', outline: 'none' }}
           />
         </div>
       </div>
 
       {/* Action Buttons Row */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 24px', background: '#f8fafc', borderLeft: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button onClick={() => setIsModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#4285f4', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 500 }}>
-            <Plus size={16} /> Add Holiday
-          </button>
-          <button style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#fff', color: '#475569', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 500 }}>
-            <Check size={16} /> Mark Default Holidays
-          </button>
+      <div className="action-row">
+        <div className="action-left">
+          {isAdmin ? (
+            <>
+              <button className="btn-add" onClick={() => setIsModalOpen(true)}>
+                <Plus size={16} /> Add Holiday
+              </button>
+              <button className="btn-outline">
+                <Check size={16} /> Mark Default Holidays
+              </button>
+            </>
+          ) : (
+            !userLoading && <span className="view-only-note">View only</span>
+          )}
         </div>
       </div>
 
       {/* The Custom Calendar Card */}
-      <div className="cal-page" style={{ background: '#fff', borderRadius: '0 0 8px 8px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-        
+      <div className="cal-page calendar-card">
+
         {/* Topbar */}
         <div className="cal-topbar">
           <div className="cal-topbar-left">

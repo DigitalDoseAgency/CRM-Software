@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { createContact, getAccounts } from "../api/contacts";
-import "../styles/create-contact.css";
+import { createContact, getAccounts } from "../../api/contacts";
+import "../../styles/create-contact.css";
 
 const EMPTY_FORM = {
   full_name: "", email: "", dob: "", phone: "",
@@ -49,9 +49,19 @@ const CreateContact = () => {
     const errs = {};
     if (!form.full_name.trim()) errs.full_name = "Full name is required";
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+
+    // account_id comes out of a <select> as a string, and stays "" if
+    // nothing was picked. The backend column is an Integer FK, so an
+    // empty string here breaks the insert - only send a real number.
+    const payload = {
+      ...form,
+      account_id: form.account_id ? Number(form.account_id) : null,
+      photo_url: preview || "",
+    };
+
     try {
       setSaving(true);
-      await createContact({ ...form, photo_url: preview || "" });
+      await createContact(payload);
       navigate("/contacts");
     } catch (err) {
       alert(err.response?.data?.error || "Failed to save contact");
@@ -62,6 +72,18 @@ const CreateContact = () => {
 
   return (
     <div className="create-contact-page">
+
+      {/* ── Topbar with back button ── */}
+      <div className="cc-topbar">
+        <button className="cc-back-btn" onClick={() => navigate("/contacts")}>
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Contacts
+        </button>
+        <h2 className="cc-page-title">New Contact</h2>
+      </div>
+
       <div className="cc-scroll">
         <div className="cc-body">
 

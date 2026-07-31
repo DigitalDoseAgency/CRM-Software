@@ -1,19 +1,12 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required
 from extensions import db
 from models.lead import Lead
-from models.user import User
+from utils.permissions import get_current_user, get_role, apply_owner_scope
 
 leads_bp = Blueprint("leads", __name__)
 
-
-def _can_access_lead(lead, user_id, user_role):
-    """Bypasses row filters if the active account holds elevated admin or hr rights"""
-    if not lead:
-        return False
-    if str(user_role).lower() in ["admin", "hr", "superadmin"]:
-        return True
-    return str(lead.user_id) == str(user_id)
+MANAGE_ROLES = {"admin", "hr", "superadmin"}
 
 
 @leads_bp.route("/leads", methods=["GET"])
@@ -21,18 +14,20 @@ def _can_access_lead(lead, user_id, user_role):
 @jwt_required()
 def get_leads():
     try:
-        user_id = get_jwt_identity()
-        current_user = User.query.get(user_id)
-        user_role = str(getattr(current_user, "role", "employee")).lower()
+        user, user_id = get_current_user()
+        campaign_id = request.args.get("campaign_id", type=int)
 
-        all_leads = Lead.query.order_by(Lead.created_at.desc()).all()
-        accessible_leads = []
+        query = Lead.query.order_by(Lead.created_at.desc())
+        if campaign_id is not None:
+            query = query.filter(Lead.campaign_id == campaign_id)
 
-        for l in all_leads:
-            if _can_access_lead(l, user_id, user_role):
-                accessible_leads.append(l.to_dict())
+        # admin/hr -> all leads, manager -> team's leads, employee -> own leads
+        # (viewing stays scoped this way - it's only create/edit/delete
+        # that are locked to admin/hr per the CRM's permission model)
+        query = apply_owner_scope(query, Lead, "user_id", user, user_id)
 
-        return jsonify(accessible_leads), 200
+        leads = query.all()
+        return jsonify([l.to_dict() for l in leads]), 200
     except Exception as e:
         return jsonify({"error": f"Failed to fetch leads: {str(e)}"}), 500
 
@@ -41,7 +36,10 @@ def get_leads():
 @jwt_required()
 def create_lead():
     try:
-        user_id = get_jwt_identity()
+        user, user_id = get_current_user()
+        if get_role(user) not in MANAGE_ROLES:
+            return jsonify({"error": "Only admin or HR can create new leads"}), 403
+
         data = request.get_json()
         if not data.get("first_name"):
             return jsonify({"error": "First name is required"}), 400
@@ -66,6 +64,7 @@ def create_lead():
             opportunity_amount = data.get("opportunity_amount", "").strip(),
             source             = data.get("source", "").strip(),
             campaign           = data.get("campaign", "").strip(),
+            campaign_id        = data.get("campaign_id"),
             assigned_user      = data.get("assigned_user", "").strip(),
             team               = data.get("team", "").strip(),
             title              = data.get("title", "").strip(),
@@ -75,6 +74,11 @@ def create_lead():
         db.session.commit()
         return jsonify(lead.to_dict()), 201
     except Exception as e:
+        # Without a rollback, a failed insert leaves the SQLAlchemy
+        # session in an aborted transaction state - every request after
+        # this one would then fail too, even valid ones, until the app
+        # restarted.
+        db.session.rollback()
         return jsonify({"error": str(e)}), 500
 
 
@@ -82,13 +86,16 @@ def create_lead():
 @jwt_required()
 def update_lead(lead_id):
     try:
-        user_id = get_jwt_identity()
-        current_user = User.query.get(user_id)
-        user_role = str(getattr(current_user, "role", "employee")).lower()
+        user, user_id = get_current_user()
+
+        # Was can_access_record(), which also let a lead's own creator
+        # or a manager over their team edit it. Per the CRM's permission
+        # model, create/edit/update/delete is admin & HR only - everyone
+        # else is view-only, regardless of ownership or team.
+        if get_role(user) not in MANAGE_ROLES:
+            return jsonify({"error": "Only admin or HR can edit leads"}), 403
 
         lead = Lead.query.get_or_404(lead_id)
-        if not _can_access_lead(lead, user_id, user_role):
-            return jsonify({"error": "Unauthorized"}), 403
 
         data = request.get_json()
         for field in [
@@ -97,7 +104,7 @@ def update_lead(lead_id):
             "address_street", "address_city", "address_state",
             "address_postal", "address_country", "industry",
             "status", "opportunity_amount", "source", "campaign",
-            "assigned_user", "team", "title", "description",
+            "campaign_id", "assigned_user", "team", "title", "description",
         ]:
             if field in data:
                 setattr(lead, field, data[field])
@@ -105,6 +112,7 @@ def update_lead(lead_id):
         db.session.commit()
         return jsonify(lead.to_dict()), 200
     except Exception as e:
+        db.session.rollback()
         return jsonify({"error": str(e)}), 500
 
 
@@ -112,16 +120,16 @@ def update_lead(lead_id):
 @jwt_required()
 def delete_lead(lead_id):
     try:
-        user_id = get_jwt_identity()
-        current_user = User.query.get(user_id)
-        user_role = str(getattr(current_user, "role", "employee")).lower()
+        user, user_id = get_current_user()
+
+        if get_role(user) not in MANAGE_ROLES:
+            return jsonify({"error": "Only admin or HR can delete leads"}), 403
 
         lead = Lead.query.get_or_404(lead_id)
-        if not _can_access_lead(lead, user_id, user_role):
-            return jsonify({"error": "Unauthorized"}), 403
 
         db.session.delete(lead)
         db.session.commit()
         return jsonify({"message": "Lead deleted"}), 200
     except Exception as e:
+        db.session.rollback()
         return jsonify({"error": str(e)}), 500

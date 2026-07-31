@@ -3,9 +3,16 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getPayrollById, updatePayroll, deletePayroll } from "../../api/payroll";
 import "../../styles/account-detail.css";
 
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
+
 const PayrollDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
+
   const [payroll, setPayroll] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -56,14 +63,17 @@ const PayrollDetail = () => {
             <span className="ad-breadcrumb-sep">›</span>
             <span className="ad-breadcrumb-current">{payroll.name}</span>
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {isEditing ? (
-              <button className="ad-edit-btn" onClick={handleUpdate} style={{ background: 'var(--red)', color: '#fff' }}>Save Changes</button>
-            ) : (
-              <button className="ad-edit-btn" onClick={() => setIsEditing(true)}>Edit</button>
-            )}
-            <button className="ad-edit-btn" style={{ background: '#fdecea', color: '#c0392b' }} onClick={handleDelete}>Delete</button>
-          </div>
+          {/* Edit/Delete are admin/HR only - everyone else gets a read-only view */}
+          {canManage && (
+            <div style={{ display: 'flex', gap: '8px' }}>
+              {isEditing ? (
+                <button className="ad-edit-btn" onClick={handleUpdate} style={{ background: 'var(--red)', color: '#fff' }}>Save Changes</button>
+              ) : (
+                <button className="ad-edit-btn" onClick={() => setIsEditing(true)}>Edit</button>
+              )}
+              <button className="ad-edit-btn" style={{ background: '#fdecea', color: '#c0392b' }} onClick={handleDelete}>Delete</button>
+            </div>
+          )}
         </div>
 
         <div className="ad-content">

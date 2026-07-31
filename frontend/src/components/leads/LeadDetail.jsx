@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getLeads, deleteLead } from "../../api/leads";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUS_META = {
   "New":        { color: "#0369a1", bg: "#e0f2fe" },
@@ -16,6 +17,7 @@ const LeadDetail = () => {
   const navigate = useNavigate();
   const [lead, setLead]     = useState(null);
   const [loading, setLoading] = useState(true);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     const fetchLead = async () => {
@@ -77,8 +79,12 @@ const LeadDetail = () => {
             <span className="ld-breadcrumb-current">{lead.full_name}</span>
           </div>
           <div className="ld-topbar-actions">
-            <button className="ld-edit-btn">Edit</button>
-            <button className="ld-remove-btn" onClick={handleDelete}>Remove</button>
+            {canManage && (
+              <button className="ld-edit-btn" onClick={() => navigate(`/leads/${id}/edit`)}>
+                Edit
+              </button>
+            )}
+            {canManage && <button className="ld-remove-btn" onClick={handleDelete}>Remove</button>}
           </div>
         </div>
 

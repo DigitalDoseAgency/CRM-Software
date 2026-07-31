@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getOpportunities, deleteOpportunity } from "../../api/opportunities";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUS_META = {
   "Prospecting":  { color: "#0369a1", bg: "#e0f2fe" },
@@ -17,6 +18,7 @@ const OpportunityDetail = () => {
   const navigate = useNavigate();
   const [opp, setOpp]       = useState(null);
   const [loading, setLoading] = useState(true);
+  const { canManage } = usePermissions();
 
   useEffect(() => {
     const fetch = async () => {
@@ -85,8 +87,12 @@ const OpportunityDetail = () => {
             <span className="od-breadcrumb-current">{opp.name}</span>
           </div>
           <div className="od-topbar-actions">
-            <button className="od-edit-btn">Edit</button>
-            <button className="od-remove-btn" onClick={handleDelete}>Remove</button>
+            {canManage && (
+              <button className="od-edit-btn" onClick={() => navigate(`/opportunities/${id}/edit`)}>
+                Edit
+              </button>
+            )}
+            {canManage && <button className="od-remove-btn" onClick={handleDelete}>Remove</button>}
           </div>
         </div>
 

@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { createCall, getCalls } from "../../api/calls";
+import { useNavigate, useParams } from "react-router-dom";
+import { createCall, getCalls, getCall, updateCall } from "../../api/calls";
 import { getUsers }    from "../../api/users";
 import { getTeams }    from "../../api/teams";
 import { getContacts } from "../../api/contacts";
 import { getLeads }    from "../../api/leads";
 import { getAccounts } from "../../api/accounts";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const STATUSES     = ["Planned", "Held", "Not Held"];
 const DIRECTIONS   = ["Outbound", "Inbound"];
@@ -29,6 +30,35 @@ const EMPTY = {
   teams: "", teams_id: "",
   attendees_users: "", attendees_contacts: "", attendees_leads: "",
 };
+
+/* ── Spinner (self-contained, no external CSS needed) ── */
+const Spinner = ({ size = 16, color = "#c0392b", style = {} }) => (
+  <>
+    <span
+      style={{
+        display: "inline-block",
+        width: size, height: size,
+        border: `2px solid ${color}33`,
+        borderTopColor: color,
+        borderRadius: "50%",
+        animation: "dd-spin .7s linear infinite",
+        ...style,
+      }}
+    />
+    <style>{`@keyframes dd-spin { to { transform: rotate(360deg); } }`}</style>
+  </>
+);
+
+const PageSpinner = ({ label = "Loading..." }) => (
+  <div style={{
+    display: "flex", flexDirection: "column", alignItems: "center",
+    justifyContent: "center", gap: 12, padding: "80px 20px",
+    color: "#8a94a6", fontSize: 14, fontWeight: 600,
+  }}>
+    <Spinner size={26} />
+    {label}
+  </div>
+);
 
 /* ── SelectField ── */
 const SelectField = ({ label, required, value, onSelect, options, nameKey = "name", placeholder = "Select" }) => {
@@ -194,10 +224,22 @@ const Scheduler = ({ dateStart, timeStart, assignedUser, userCalls }) => {
 /* ── CreateCall ── */
 const CreateCall = () => {
   const navigate = useNavigate();
+  const { id }   = useParams();
+  const isEdit   = Boolean(id);
   const [form, setForm]         = useState(EMPTY);
   const [errors, setErrors]     = useState({});
   const [saving, setSaving]     = useState(false);
+  const [loading, setLoading]   = useState(isEdit);
   const [loggedUser, setLoggedUser] = useState(null);
+  const { canManage, loading: permsLoading } = usePermissions();
+
+  /* Block direct URL access (create or edit) for users who aren't allowed
+     to manage calls — only admin/hr can create, edit, update or delete. */
+  useEffect(() => {
+    if (!permsLoading && !canManage) {
+      navigate("/calls");
+    }
+  }, [permsLoading, canManage, navigate]);
 
   const [users,    setUsers]    = useState([]);
   const [teams,    setTeams]    = useState([]);
@@ -206,24 +248,53 @@ const CreateCall = () => {
   const [accounts, setAccounts] = useState([]);
   const [userCalls, setUserCalls] = useState([]);
 
-  /* Load logged-in user + all dropdown data */
+  /* Load logged-in user (create mode) OR existing call (edit mode), plus all dropdown data */
   useEffect(() => {
     const token = localStorage.getItem("token");
 
-    /* Get logged-in user */
-    fetch("http://localhost:5000/api/auth/me", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((r) => r.json())
-      .then((u) => {
-        setLoggedUser(u);
-        setForm((p) => ({
-          ...p,
-          assigned_user:    u.fullname || u.username,
-          assigned_user_id: u.id,
-        }));
+    if (isEdit) {
+      /* Edit mode: load the existing call and populate the form */
+      getCall(id)
+        .then((r) => {
+          const c = r.data;
+          setForm((p) => ({
+            ...p,
+            name:               c.name || "",
+            status:             c.status || "Planned",
+            direction:          c.direction || "Outbound",
+            date_start:         c.date_start || today,
+            time_start:         c.time_start || nowHour,
+            date_end:           c.date_end || today,
+            time_end:           c.time_end || endHour,
+            duration:           c.duration || "5m",
+            description:        c.description || "",
+            parent_type:        c.parent_type || "Account",
+            parent_name:        c.parent_name || "",
+            assigned_user:      c.assigned_user || "",
+            teams:              c.teams || "",
+            attendees_users:    c.attendees_users || "",
+            attendees_contacts: c.attendees_contacts || "",
+            attendees_leads:    c.attendees_leads || "",
+          }));
+        })
+        .catch(() => alert("Failed to load call"))
+        .finally(() => setLoading(false));
+    } else {
+      /* Create mode: default assigned user to whoever is logged in */
+      fetch("http://localhost:5000/api/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
       })
-      .catch(() => {});
+        .then((r) => r.json())
+        .then((u) => {
+          setLoggedUser(u);
+          setForm((p) => ({
+            ...p,
+            assigned_user:    u.fullname || u.username,
+            assigned_user_id: u.id,
+          }));
+        })
+        .catch(() => {});
+    }
 
     /* Get existing calls for scheduler */
     getCalls()
@@ -253,7 +324,7 @@ const CreateCall = () => {
     getAccounts()
       .then((r) => setAccounts(r.data))
       .catch(() => {});
-  }, []);
+  }, [id, isEdit]);
 
   const parentOptions = {
     Account:     accounts,
@@ -277,14 +348,31 @@ const CreateCall = () => {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     try {
       setSaving(true);
-      await createCall(form);
-      navigate("/calls");
+      if (isEdit) {
+        await updateCall(id, form);
+        navigate(`/calls/${id}`);
+      } else {
+        await createCall(form);
+        navigate("/calls");
+      }
     } catch (err) {
       alert(err.response?.data?.error || "Failed to save call");
     } finally {
       setSaving(false);
     }
   };
+
+  /* Block rendering the form until we know permissions, and (in edit mode)
+     until the existing call has loaded */
+  if (permsLoading || loading) {
+    return (
+      <div className="cc-page">
+        <div className="cc-scroll">
+          <PageSpinner label={isEdit ? "Loading call..." : "Loading..."} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="cc-page">
@@ -295,16 +383,21 @@ const CreateCall = () => {
           <div className="cc-breadcrumb">
             <span className="cc-bc-link" onClick={() => navigate("/calls")}>Calls</span>
             <span className="cc-bc-sep">›</span>
-            <span className="cc-bc-current">create</span>
+            <span className="cc-bc-current">{isEdit ? "edit" : "create"}</span>
           </div>
         </div>
 
         {/* Actions */}
         <div className="cc-actionbar">
-          <button className="cc-save-btn" onClick={handleSave} disabled={saving}>
+          <button className="cc-save-btn" onClick={handleSave} disabled={saving}
+            style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+            {saving && <Spinner size={13} color="#fff" />}
             {saving ? "Saving..." : "Save"}
           </button>
-          <button className="cc-cancel-btn" onClick={() => navigate("/calls")}>Cancel</button>
+          <button className="cc-cancel-btn"
+            onClick={() => navigate(isEdit ? `/calls/${id}` : "/calls")}>
+            Cancel
+          </button>
           <button className="cc-more-btn" type="button">
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="5"  cy="12" r="1.5" fill="currentColor" />

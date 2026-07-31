@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MoreVertical, Eye, Check, X, Edit2, Trash2 } from 'lucide-react';
 
-const LeavesTable = ({ data, onView, onEdit, onApprove, onReject, onDelete }) => {
+const LeavesTable = ({ data, canManage, onView, onEdit, onApprove, onReject, onDelete }) => {
   const [activeMenuId, setActiveMenuId] = useState(null);
   const tableRef = useRef(null);
 
@@ -42,14 +42,14 @@ const LeavesTable = ({ data, onView, onEdit, onApprove, onReject, onDelete }) =>
         <table className="leave-table">
           <thead>
             <tr>
-              <th><input type="checkbox" /></th>
               <th>Employee</th>
               <th>Leave Date</th>
               <th>Duration</th>
               <th>Leave Status</th>
               <th>Leave Type</th>
               <th>Paid</th>
-              <th>Action</th>
+              {/* Only admin/HR can manage leaves, so only they get this column at all */}
+              {canManage && <th>Action</th>}
             </tr>
           </thead>
           <tbody>
@@ -57,8 +57,6 @@ const LeavesTable = ({ data, onView, onEdit, onApprove, onReject, onDelete }) =>
               const statusLower = (leave.status || '').toLowerCase();
               return (
                 <tr key={leave.id || idx}>
-                  <td><input type="checkbox" /></td>
-                  
                   {/* 🌟 CHANGED: Employee Info now ALWAYS uses initials */}
                   <td>
                     <div className="leave-emp-cell">
@@ -102,38 +100,40 @@ const LeavesTable = ({ data, onView, onEdit, onApprove, onReject, onDelete }) =>
                     )}
                   </td>
 
-                  {/* Action Dropdown */}
-                  <td style={{ position: 'relative' }}>
-                    <button 
-                      className="leave-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveMenuId(activeMenuId === leave.id ? null : leave.id);
-                      }}
-                    >
-                      <MoreVertical size={18} />
-                    </button>
-                    
-                    {activeMenuId === leave.id && (
-                      <div className="leave-action-menu">
-                        <div className="la-item" onClick={() => { onView(leave); setActiveMenuId(null); }}>
-                          <Eye size={16} /> View
+                  {/* Action Dropdown - admin/HR only */}
+                  {canManage && (
+                    <td style={{ position: 'relative' }}>
+                      <button 
+                        className="leave-action-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveMenuId(activeMenuId === leave.id ? null : leave.id);
+                        }}
+                      >
+                        <MoreVertical size={18} />
+                      </button>
+                      
+                      {activeMenuId === leave.id && (
+                        <div className="leave-action-menu">
+                          <div className="la-item" onClick={() => { onView(leave); setActiveMenuId(null); }}>
+                            <Eye size={16} /> View
+                          </div>
+                          <div className="la-item approve" onClick={() => { onApprove(leave.id); setActiveMenuId(null); }}>
+                            <Check size={16} /> Approve
+                          </div>
+                          <div className="la-item reject" onClick={() => { onReject(leave.id); setActiveMenuId(null); }}>
+                            <X size={16} /> Reject
+                          </div>
+                          <div className="la-item edit" onClick={() => { onEdit(leave); setActiveMenuId(null); }}>
+                            <Edit2 size={16} /> Edit
+                          </div>
+                          <div className="la-item delete" onClick={() => { onDelete(leave.id); setActiveMenuId(null); }}>
+                            <Trash2 size={16} /> Delete
+                          </div>
                         </div>
-                        <div className="la-item approve" onClick={() => { onApprove(leave.id); setActiveMenuId(null); }}>
-                          <Check size={16} /> Approve
-                        </div>
-                        <div className="la-item reject" onClick={() => { onReject(leave.id); setActiveMenuId(null); }}>
-                          <X size={16} /> Reject
-                        </div>
-                        <div className="la-item edit" onClick={() => { onEdit(leave); setActiveMenuId(null); }}>
-                          <Edit2 size={16} /> Edit
-                        </div>
-                        <div className="la-item delete" onClick={() => { onDelete(leave.id); setActiveMenuId(null); }}>
-                          <Trash2 size={16} /> Delete
-                        </div>
-                      </div>
-                    )}
-                  </td>
+                      )}
+                    </td>
+                  )}
                 </tr>
               );
             })}

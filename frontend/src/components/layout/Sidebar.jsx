@@ -1,57 +1,39 @@
 import React, { useEffect, useState, useRef } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
-  Home, Users, UserCheck, TrendingUp, DollarSign,
-  Megaphone, ListChecks, Mail, CalendarDays, Video,
-  PhoneCall, CheckSquare2, LifeBuoy, BookMarked,
-  MoreHorizontal, BarChart3, FolderKanban, ClipboardList,
-  Building2, Zap, FileText, ShoppingBag, ChevronRight,
-  PanelLeftClose, PanelLeftOpen, Settings, Briefcase, Award
+  Users, Megaphone, ListChecks, BarChart3, FolderKanban, ClipboardList,
+  Building2, Zap, FileText, ShoppingBag, ChevronRight, DollarSign,
+  MoreHorizontal, PanelLeftClose, PanelLeftOpen, Settings, Award, CalendarDays
 } from "lucide-react";
+import { NAV_REGISTRY, DEFAULT_NAV_TAB_LIST } from "../../config/navConfig";
 
-const homeItems = [
-  { label: "Home", path: "/dashboard", icon: Home, color: "#6366f1", bg: "#eef2ff" }
-];
-const crmItems = [
-  { label: "Accounts",      path: "/accounts",      icon: Building2,  color: "#3b82f6", bg: "#eff6ff" },
-  { label: "Contacts",      path: "/contacts",      icon: UserCheck,  color: "#8b5cf6", bg: "#f5f3ff" },
-  { label: "Leads",         path: "/leads",         icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb" },
-  { label: "Opportunities", path: "/opportunities", icon: DollarSign, color: "#10b981", bg: "#ecfdf5" },
-];
-
-const activityItems = [
-  { label: "Emails",   path: "/emails",   icon: Mail,         color: "#6366f1", bg: "#eef2ff" },
-  { label: "Calendar", path: "/calendar", icon: CalendarDays, color: "#ec4899", bg: "#fdf2f8" },
-  { label: "Meetings", path: "/meetings", icon: Video,        color: "#14b8a6", bg: "#f0fdfa" },
-  { label: "Calls",    path: "/calls",    icon: PhoneCall,    color: "#f97316", bg: "#fff7ed" },
-  { label: "Tasks",    path: "/tasks",    icon: CheckSquare2, color: "#06b6d4", bg: "#ecfeff" },
-];
-
-const supportItems = [
-  { label: "Cases",          path: "/cases",          icon: LifeBuoy,   color: "#ef4444", bg: "#fef2f2" },
-  { label: "HR", icon: Briefcase, color: "#ef4444", bg: "#fef2f2", 
-    children: [
-      { label: "Employees",    path: "/hr/employees",    icon: Users },
-      { label: "Leaves",       path: "/hr/leaves",       icon: Users },
-      { label: "Shift Roster", path: "/hr/shift-roster", icon: Users },
-      { label: "Attendance",   path: "/hr/attendance",   icon: Users },
-      { label: "Holiday",      path: "/hr/holiday",      icon: Users },
-      { label: "Designation",  path: "/hr/designations", icon: Users },
-      { label: "Appreciation", path: "/hr/appreciations", icon: Award },
-      { label: "Performance",  path: "/hr/performance",  icon: Users },
-      { label: "Payroll",      path: "/hr/payroll",      icon: Users },
-      { label: "Recruits",     path: "/recruitment",     icon: Users },
-    ],
-  },
-  { label: "Knowledge Base", path: "/knowledge-base", icon: BookMarked, color: "#84cc16", bg: "#f7fee7" },
-];
-
+// "More" panel items are still static — they're the long tail of
+// less-frequently-used pages and aren't part of the drag/reorder
+// editor in Settings > User Interface > Navbar (yet).
 const moreSections = [
-  { title: "Marketing", items: [{ label: "Campaigns", icon: Megaphone, color: "#f97316", bg: "#fff7ed" }, { label: "Target Lists", icon: ListChecks, color: "#8b5cf6", bg: "#f5f3ff" }] },
+  { title: "Marketing", items: [{ label: "Campaigns", icon: Megaphone, color: "#f97316", bg: "#fff7ed" }, { label: "Sales Target", icon: ListChecks, color: "#8b5cf6", bg: "#f5f3ff" }] },
   { title: "Analytics", items: [{ label: "Reports", icon: BarChart3, color: "#3b82f6", bg: "#eff6ff" }] },
   { title: "Project Management", items: [{ label: "Projects", icon: FolderKanban, color: "#10b981", bg: "#ecfdf5" }, { label: "Project Tasks", icon: ClipboardList, color: "#14b8a6", bg: "#f0fdfa" }] },
   { title: "Organization", items: [{ label: "Organization", icon: Building2, color: "#6366f1", bg: "#eef2ff", children: [{ label: "Users", icon: Users }, { label: "Teams", icon: Users }] }, { label: "Automation", icon: Zap, color: "#f59e0b", bg: "#fffbeb", children: [{ label: "Stream", icon: BarChart3 }, { label: "Global Stream", icon: BarChart3 }, { label: "Working Time Calendars", icon: CalendarDays }] }] },
-  { title: "Business", items: [{ label: "Documents", icon: FileText, color: "#ec4899", bg: "#fdf2f8" }, { label: "Sales & Purchases", icon: ShoppingBag, color: "#06b6d4", bg: "#ecfeff" }] },
+  { title: "Business", items: [{ label: "Documents", icon: FileText, color: "#ec4899", bg: "#fdf2f8" }, { label: "Sales & Purchases", icon: ShoppingBag, color: "#06b6d4", bg: "#ecfeff", children: [
+    { label: "Quotes", icon: FileText },
+    { label: "Invoices", icon: DollarSign },
+  ] }] },
+];
+
+// HR items stay as a static children set on the "hr" registry entry
+// (icons kept generic like the original file did).
+const hrChildren = [
+  { label: "Employees",    path: "/hr/employees",    icon: Users },
+  { label: "Leaves",       path: "/hr/leaves",       icon: Users },
+  { label: "Shift Roster", path: "/hr/shift-roster", icon: Users },
+  { label: "Attendance",   path: "/hr/attendance",   icon: Users },
+  { label: "Holiday",      path: "/hr/holiday",      icon: Users },
+  { label: "Designation",  path: "/hr/designations", icon: Users },
+  { label: "Appreciation", path: "/hr/appreciations", icon: Award },
+  { label: "Performance",  path: "/hr/performance",  icon: Users },
+  { label: "Payroll",      path: "/hr/payroll",      icon: Users },
+  { label: "Recruits",     path: "/recruitment",     icon: Users },
 ];
 
 const css = `
@@ -125,9 +107,25 @@ const css = `
   .col .more-sub, .col .more-chv { opacity: 0; pointer-events: none; }
 `;
 
-const MorePanel = ({ onClose, collapsed }) => {
+// Top-level item labels within moreSections that are admin/HR only in
+// their entirety. "Sales & Purchases" covers every entity under it
+// (Products, Quotes, Invoices, Suppliers, Payments, Warehouses, etc.) -
+// keep this in sync with the blueprint-wide gate in routes/sales_purchases.py.
+const ADMIN_ONLY_PARENT_LABELS = new Set(["Sales & Purchases"]);
+
+const MorePanel = ({ onClose, collapsed, role }) => {
   const [openSub, setOpenSub] = useState(null);
   const navigate = useNavigate();
+  const canManage = ["admin", "hr", "superadmin"].includes(String(role || "").toLowerCase());
+
+  const visibleSections = moreSections
+    .map((sec) => ({
+      ...sec,
+      items: canManage
+        ? sec.items
+        : sec.items.filter((item) => !ADMIN_ONLY_PARENT_LABELS.has(item.label)),
+    }))
+    .filter((sec) => sec.items.length > 0);
   const ref = useRef();
   useEffect(() => {
     const h = (e) => { if (ref.current && !ref.current.contains(e.target)) onClose(); };
@@ -135,12 +133,12 @@ const MorePanel = ({ onClose, collapsed }) => {
     return () => document.removeEventListener("mousedown", h);
   }, [onClose]);
   const handleItemClick = (label) => {
-    const routes = { "Users": "/users", "Teams": "/teams", "Reports": "/reports", "Projects": "/projects", "Project Tasks": "/projects", "Campaigns": "/campaigns", "Target Lists": "/campaigns", "Documents": "/documents", "Sales & Purchases": "/sales" };
+    const routes = { "Users": "/users", "Teams": "/teams", "Reports": "/reports", "Projects": "/projects", "Project Tasks": "/project-tasks", "Campaigns": "/campaigns", "Sales Target": "/sales-targets", "Documents": "/documents", "Sales & Purchases": "/sales", "Products": "/sales/products", "Quotes": "/sales/quotes", "Sales Orders": "/sales/sales-orders", "Invoices": "/sales/invoices", "Delivery Orders": "/sales/delivery-orders", "Return Orders": "/sales/return-orders", "Credit Notes": "/sales/credit-notes", "Suppliers": "/sales/suppliers", "Purchase Orders": "/sales/purchase-orders", "Receipt Orders": "/sales/receipt-orders", "Bills": "/sales/bills", "Bill Credits": "/sales/bill-credits", "Payments": "/sales/payments", "Payment Requests": "/sales/payment-requests", "Subscriptions": "/sales/subscriptions", "Transfer Orders": "/sales/transfer-orders", "Inventory Adjustments": "/sales/inventory-adjustments", "Warehouses": "/sales/warehouses", "Inventory Numbers": "/sales/inventory-numbers", "Inventory Transactions": "/sales/inventory-transactions", "Stream": "/stream", "Global Stream": "/global-stream", "Working Time Calendars": "/working-time-calendars" };
     if (routes[label]) { onClose(); navigate(routes[label]); }
   };
   return (
     <div ref={ref} className="more-panel" style={{ left: collapsed ? 76 : 240 }}>
-      {moreSections.map((sec, si) => (
+      {visibleSections.map((sec, si) => (
         <div key={si}>
           {si > 0 && <div className="more-hr" />}
           {sec.title && <p className="more-sec-title">{sec.title}</p>}
@@ -196,11 +194,45 @@ const Section = ({ title, items }) => {
   );
 };
 
+// Turns the flat, admin-editable nav_tab_list into the grouped shape
+// Section/MorePanel expect. A "group" entry becomes a section label;
+// each "link" entry is resolved against NAV_REGISTRY for its
+// icon/color/path. Unknown ids (stale saved data) are skipped safely.
+const buildSections = (tabList, role) => {
+  const canSeeHrOnlyPages = ["admin", "hr", "superadmin"].includes(String(role || "").toLowerCase());
+  const sections = [];
+  let current = { title: null, items: [] };
+  tabList.forEach((entry) => {
+    if (entry.type === "group") {
+      if (current.items.length) sections.push(current);
+      current = { title: entry.label, items: [] };
+    } else {
+      const meta = NAV_REGISTRY[entry.id];
+      if (!meta) return;
+      const item = { label: meta.label, path: meta.path, icon: meta.icon, color: meta.color, bg: meta.bg };
+      if (entry.id === "hr") {
+        // Attendance is the company-wide HR view - admin/hr only.
+        // Everyone else still gets their own Attendance tab inside their
+        // own Employees profile, just not this org-wide page.
+        item.children = canSeeHrOnlyPages
+          ? hrChildren
+          : hrChildren.filter((c) => c.label !== "Attendance" && c.label !== "Recruits");
+      }
+      current.items.push(item);
+    }
+  });
+  if (current.items.length) sections.push(current);
+  return sections;
+};
+
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [user, setUser] = useState(null);
+  const [navTabList, setNavTabList] = useState(DEFAULT_NAV_TAB_LIST);
+  const [brand, setBrand] = useState({ name: "DigitalDose", tagline: "CRM Platform" });
   const navigate = useNavigate();
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
@@ -208,27 +240,50 @@ const Sidebar = () => {
       .then((r) => r.json())
       .then(setUser)
       .catch(() => setUser({ fullname: localStorage.getItem("username"), role: localStorage.getItem("role") }));
+
+    fetch("http://localhost:5000/api/admin/app-settings", { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.nav_tab_list) {
+          try { setNavTabList(JSON.parse(data.nav_tab_list)); } catch { /* fall back to default */ }
+        }
+        setBrand({
+          name: data.application_name || "DigitalDose",
+          tagline: data.tagline || "CRM Platform",
+        });
+      })
+      .catch(() => {});
   }, []);
+
   const name = user?.fullname || "User";
   const role = user?.role || "Member";
   const goToUsers = () => { setShowMore(false); navigate("/users"); };
   const goToUserDetail = (e) => { e.stopPropagation(); setShowMore(false); navigate("/users/" + (user?.id || "")); };
+
+  const sections = buildSections(navTabList, role);
+  const homeSection = sections[0]?.title === null ? sections[0] : null;
+  const restSections = homeSection ? sections.slice(1) : sections;
+
   return (
     <>
       <style>{css}</style>
       <aside className={"sb" + (collapsed ? " col" : "")}>
         <div className="sb-logo">
-          <div className="sb-mark"><span className="sb-mark-letter">D</span></div>
-          <div className="sb-brand-col"><div className="sb-brand">Digital<em>Dose</em></div><div className="sb-sub">CRM Platform</div></div>
+          <div className="sb-mark"><span className="sb-mark-letter">{brand.name.charAt(0).toUpperCase()}</span></div>
+          <div className="sb-brand-col">
+            <div className="sb-brand">{brand.name}</div>
+            <div className="sb-sub">{brand.tagline}</div>
+          </div>
         </div>
-        <Section items={homeItems} />
+        {homeSection && <Section items={homeSection.items} />}
         <div className="sb-hr" />
         <nav className="sb-nav">
-          <Section title="CRM" items={crmItems} />
-          <div className="sb-hr" />
-          <Section title="Activities" items={activityItems} />
-          <div className="sb-hr" />
-          <Section title="Support" items={supportItems} />
+          {restSections.map((sec, i) => (
+            <React.Fragment key={i}>
+              <Section title={sec.title} items={sec.items} />
+              {i < restSections.length - 1 && <div className="sb-hr" />}
+            </React.Fragment>
+          ))}
         </nav>
         <button className="sb-more-btn" onClick={() => setShowMore((v) => !v)}><MoreHorizontal size={16} style={{ color: "#6b7280", flexShrink: 0 }} /><span className="sb-more-txt">More</span></button>
         <div className="sb-user" onClick={goToUsers}>
@@ -238,7 +293,7 @@ const Sidebar = () => {
         </div>
         <button className="sb-tog" onClick={() => setCollapsed((c) => !c)}>{collapsed ? <PanelLeftOpen size={11} /> : <PanelLeftClose size={11} />}</button>
       </aside>
-      {showMore && <MorePanel collapsed={collapsed} onClose={() => setShowMore(false)} />}
+      {showMore && <MorePanel collapsed={collapsed} onClose={() => setShowMore(false)} role={role} />}
     </>
   );
 };

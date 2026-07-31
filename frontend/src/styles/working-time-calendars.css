@@ -1,0 +1,126 @@
+@import "./campaigns.css";
+
+.wtc-row {
+  grid-template-columns: 44px 2fr 1fr 1fr 100px;
+}
+
+.wtc-delete-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* Schedule grid on the detail page */
+
+.wtc-schedule-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wtc-schedule-row {
+  display: grid;
+  grid-template-columns: 28px 60px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #f4f0ef;
+}
+
+.wtc-schedule-row:last-child {
+  border-bottom: none;
+}
+
+.wtc-day-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid #f1d0cb;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.wtc-day-check.is-on {
+  background: #c0392b;
+  border-color: #c0392b;
+}
+
+.wtc-day-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.wtc-day-slots {
+  font-size: 13.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* Exceptions add form */
+
+.wtc-add-exc-btn {
+  margin-left: auto;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.wtc-exc-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.4fr auto;
+  gap: 8px;
+  padding: 12px 4px 16px;
+  border-bottom: 1px solid #f1d0cb;
+  margin-bottom: 6px;
+}
+
+.wtc-exc-form select,
+.wtc-exc-form input {
+  padding: 8px 10px;
+  border: 1px solid #f1d0cb;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-family: 'Inter', sans-serif;
+}
+
+.wtc-exc-row {
+  grid-template-columns: auto 1.3fr 1fr auto;
+}
+
+/* Create/Edit form — per-day schedule rows */
+
+.wtc-checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wtc-checkbox-inline input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #c0392b;
+  cursor: pointer;
+}
+
+.wtc-form-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wtc-form-day-row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.wtc-form-day-check {
+  justify-self: start;
+}

@@ -1,0 +1,22 @@
+/* Single fixed palette — dark mode removed. Vars are kept (rather than
+   inlining every value) so components don't need touching; they still
+   reference var(--card-bg) etc, it's just no longer switchable. */
+
+:root {
+  --app-bg: #f4f6fb;
+  --card-bg: #ffffff;
+  --card-border: #eef0f5;
+  --text-primary: #2c3e50;
+  --text-secondary: #95a5a6;
+  --text-tertiary: #6b7280;
+  --topbar-bg: #ffffff;
+  --input-bg: #ffffff;
+  --input-border: #e4e7f2;
+  --hover-bg: #f7f8fc;
+  --divider: #f3f4f6;
+  --shadow: rgba(0, 0, 0, 0.04);
+}
+
+body {
+  background: var(--app-bg);
+}

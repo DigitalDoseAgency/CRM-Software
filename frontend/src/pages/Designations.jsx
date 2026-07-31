@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Plus, Pencil, Trash2, Search, X } from "lucide-react";
 import {
   createDesignation,
   deleteDesignation,
@@ -7,37 +8,68 @@ import {
   getDesignations,
   updateDesignation,
 } from "../api/designations";
-import '../styles/designations.css';
+import { getCurrentUser } from "../api/employees";
+import "../styles/designations.css";
 
-// Integrated Coral Red Loader
+const ADMIN_ROLES = ["admin", "hr", "superadmin"];
+
+// Coral loading spinner (matches the rest of the CRM)
 const PageLoader = ({ name }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '50px' }}>
-    <div style={{ 
-      width: '40px', height: '40px', border: '4px solid #f3f3f3', 
-      borderTop: '4px solid #c0392b', borderRadius: '50%', 
-      animation: 'spin 1s linear infinite' 
-    }}></div>
-    <p style={{ marginTop: '12px', fontSize: '14px', fontWeight: '600', color: '#6b7280' }}>Loading {name}...</p>
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "50px" }}>
+    <div
+      style={{
+        width: "40px",
+        height: "40px",
+        border: "4px solid #f3f3f3",
+        borderTop: "4px solid #c0392b",
+        borderRadius: "50%",
+        animation: "spin 1s linear infinite",
+      }}
+    ></div>
+    <p style={{ marginTop: "12px", fontSize: "14px", fontWeight: "600", color: "#6b7280" }}>
+      Loading {name}...
+    </p>
     <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
   </div>
 );
 
-const emptyForm = { name: "", parent_designation: "", description: "", status: "Active" };
+const emptyForm = { name: "", parent_designation: "", status: "Active" };
 
 const Designations = () => {
-  const [view, setView] = useState("list");
+  const navigate = useNavigate();
+
   const [search, setSearch] = useState("");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [showDrawer, setShowDrawer] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState("");
 
+  const [currentUser, setCurrentUser] = useState(null);
+  const [userLoading, setUserLoading] = useState(true);
+
+  // Who's logged in — determines whether Add/Edit/Delete are shown at all.
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        const res = await getCurrentUser();
+        setCurrentUser(res.data?.user || res.data);
+      } catch (err) {
+        console.error("Failed to fetch current user:", err);
+      } finally {
+        setUserLoading(false);
+      }
+    };
+    fetchMe();
+  }, []);
+
+  const isAdmin = currentUser && ADMIN_ROLES.includes(String(currentUser.role).toLowerCase());
+
   const loadData = async () => {
     setLoading(true);
     try {
-      const data = await getDesignations({ q: search, view });
+      const data = await getDesignations({ q: search });
       setItems(data || []);
     } catch (err) {
       setMessage("Failed to load designations");
@@ -46,78 +78,207 @@ const Designations = () => {
     }
   };
 
-  useEffect(() => { loadData(); }, [view, search]);
+  useEffect(() => {
+    loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const openAdd = () => {
+    if (!isAdmin) return; // guard even though the button is hidden for non-admins
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowDrawer(true);
+  };
 
   const openEdit = async (id) => {
+    if (!isAdmin) return;
     try {
       const d = await getDesignation(id);
       setEditingId(id);
-      setForm({ name: d.name, parent_designation: d.parent_designation, status: d.status });
-      setShowModal(true);
+      setForm({
+        name: d.name || "",
+        parent_designation: d.parent_designation || "",
+        status: d.status || "Active",
+      });
+      setShowDrawer(true);
     } catch (e) {
       setMessage("Unable to open record");
     }
   };
 
+  const handleDelete = async (id) => {
+    if (!isAdmin) return;
+    if (!window.confirm("Delete this designation?")) return;
+    try {
+      await deleteDesignation(id);
+      loadData();
+    } catch (e) {
+      setMessage("Failed to delete");
+    }
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     try {
       if (editingId) await updateDesignation(editingId, form);
       else await createDesignation(form);
-      setShowModal(false);
+      setShowDrawer(false);
       loadData();
-    } catch (e) { setMessage("Failed to save"); }
+    } catch (e) {
+      setMessage("Failed to save");
+    }
+  };
+
+  const goToDetails = (id) => {
+    if (!isAdmin) return; // Prevent employees from navigating to details even via code/direct trigger
+    navigate(`/hr/designations/${id}`);
   };
 
   return (
-    <div className="dh-page">
+    <div className="dh-container">
       <div className="dh-header">
-        <h1>Designation</h1>
-      </div>
-      <div className="dh-toolbar">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." />
-        <button className="dh-primaryBtn" onClick={() => { setEditingId(null); setForm(emptyForm); setShowModal(true); }}>
-          <Plus /> Add Designation
-        </button>
+        <div>
+          <h2>Designation</h2>
+          <p className="dh-subtitle">Home • HR • Designation</p>
+        </div>
+        <div className="dh-actions">
+          <div className="dh-search-wrap">
+            <Search size={15} className="dh-search-icon" />
+            <input
+              className="dh-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search designations..."
+            />
+          </div>
+          {isAdmin && (
+            <button className="dh-btn-primary" onClick={openAdd}>
+              <Plus size={15} /> Add Designation
+            </button>
+          )}
+        </div>
       </div>
 
       {message && <div className="dh-message">{message}</div>}
 
-      {loading ? (
+      {loading || userLoading ? (
         <PageLoader name="Designations" />
       ) : (
-        <table className="dh-table">
-          <thead>
-            <tr><th>Name</th><th>Parent</th><th>Status</th><th>Action</th></tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{item.parent_designation || "-"}</td>
-                <td>{item.status}</td>
-                <td>
-                  <button onClick={() => openEdit(item.id)}><Pencil size={14} /></button>
-                  <button onClick={() => { if(window.confirm("Delete?")) deleteDesignation(item.id).then(loadData); }}><Trash2 size={14} /></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="dh-table-card">
+          <div className="dh-row header">
+            <span>Name</span>
+            <span>Parent</span>
+            <span>Status</span>
+            <span>Action</span>
+          </div>
+
+          {items.length === 0 ? (
+            <div className="dh-empty">No designations found.</div>
+          ) : (
+            items.map((item) => (
+              <div className="dh-row" key={item.id}>
+                {isAdmin ? (
+                  <button className="dh-name-link" onClick={() => goToDetails(item.id)}>
+                    {item.name}
+                  </button>
+                ) : (
+                  <span className="dh-name-plain">{item.name}</span>
+                )}
+                <span className="dh-parent">{item.parent_designation || "-"}</span>
+                <span
+                  className={`dh-badge ${
+                    item.status === "Active" ? "dh-badge-active" : "dh-badge-inactive"
+                  }`}
+                >
+                  {item.status}
+                </span>
+                <div className="dh-row-actions">
+                  {isAdmin ? (
+                    <>
+                      <button className="dh-icon-btn" onClick={() => openEdit(item.id)}>
+                        <Pencil size={14} />
+                      </button>
+                      <button className="dh-icon-btn" onClick={() => handleDelete(item.id)}>
+                        <Trash2 size={14} />
+                      </button>
+                    </>
+                  ) : (
+                    <span style={{ color: "#cbd5e1", fontSize: "12px" }}>View only</span>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       )}
 
-      {showModal && (
-        <div className="dh-modalOverlay" onClick={() => setShowModal(false)}>
-          <div className="dh-modal" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave}>
-              <input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} placeholder="Name" required />
-              <input value={form.parent_designation} onChange={(e) => setForm({...form, parent_designation: e.target.value})} placeholder="Parent" />
-              <button type="submit">Save</button>
+      {/* Drawer only ever opens for admin/hr — regular employees never see this */}
+      {showDrawer && isAdmin && (
+        <>
+          <div className="dh-drawer-backdrop" onClick={() => setShowDrawer(false)} />
+          <div className="dh-drawer">
+            <div className="dh-drawer-header">
+              <div>
+                <span className="dh-drawer-kicker">
+                  {editingId ? "Edit" : "New"}
+                </span>
+                <h3>{editingId ? "Edit Designation" : "Add Designation"}</h3>
+              </div>
+              <button className="dh-icon-btn" onClick={() => setShowDrawer(false)}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+              <div className="dh-drawer-body">
+                <div className="dh-field">
+                  <label>Name</label>
+                  <input
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="e.g. Operations Manager"
+                    required
+                  />
+                </div>
+                <div className="dh-field">
+                  <label>Parent Designation</label>
+                  <input
+                    value={form.parent_designation}
+                    onChange={(e) => setForm({ ...form, parent_designation: e.target.value })}
+                    placeholder="e.g. Staff Member"
+                  />
+                </div>
+                <div className="dh-field">
+                  <label>Status</label>
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                  >
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="dh-drawer-footer">
+                <button
+                  type="button"
+                  className="dh-btn-outline"
+                  onClick={() => setShowDrawer(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="dh-btn-primary">
+                  Save
+                </button>
+              </div>
             </form>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
 };
+
 export default Designations;

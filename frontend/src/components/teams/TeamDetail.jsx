@@ -19,9 +19,20 @@ const getAvatarColor = (name) => {
   return AVATAR_COLORS[idx];
 };
 
+const splitTags = (value) =>
+  (value || "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
+
 const TeamDetail = () => {
   const { id }   = useParams();
   const navigate = useNavigate();
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
   const [team, setTeam]       = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -70,6 +81,10 @@ const TeamDetail = () => {
     } catch { return d; }
   };
 
+  const users = team.users || [];
+  const roleTags = splitTags(team.roles);
+  const positionTags = splitTags(team.position_list);
+
   return (
     <div className="td-page">
       <div className="td-scroll">
@@ -81,16 +96,36 @@ const TeamDetail = () => {
             <span className="td-bc-sep">›</span>
             <span className="td-bc-current">{team.name}</span>
           </div>
-          <div className="td-topbar-actions">
-            <button className="td-edit-btn">Edit</button>
-            <button className="td-more-btn">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" strokeWidth={2}>
-                <circle cx="5"  cy="12" r="1.5" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                <circle cx="19" cy="12" r="1.5" fill="currentColor" />
-              </svg>
-            </button>
+          {/* Edit/more are admin/HR only - everyone else gets a read-only view */}
+          {canManage && (
+            <div className="td-topbar-actions">
+              <button className="td-edit-btn" onClick={() => navigate("/teams/" + id + "/edit")}>
+                Edit
+              </button>
+              <button className="td-more-btn">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" strokeWidth={2}>
+                  <circle cx="5"  cy="12" r="1.5" fill="currentColor" />
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                  <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Hero */}
+        <div className="td-hero">
+          <div className="td-hero-icon">{getInitials(team.name)}</div>
+          <div className="td-hero-info">
+            <h2 className="td-hero-name">{team.name}</h2>
+            <p className="td-hero-desc">{team.description || "No description added yet."}</p>
+          </div>
+          <div className="td-hero-stats">
+            <div className="td-hero-stat">
+              <span className="td-hero-stat-num">{users.length}</span>
+              <span className="td-hero-stat-label">Members</span>
+            </div>
           </div>
         </div>
 
@@ -102,17 +137,29 @@ const TeamDetail = () => {
             {/* Main card */}
             <div className="td-card">
               <div className="td-grid">
-                <div className="td-field td-field-full">
-                  <span className="td-label">Name</span>
-                  <span className="td-value">{team.name}</span>
-                </div>
                 <div className="td-field">
                   <span className="td-label">Roles</span>
-                  <span className="td-value td-accent">{team.roles || "None"}</span>
+                  {roleTags.length > 0 ? (
+                    <div className="td-tag-row">
+                      {roleTags.map((r) => (
+                        <span key={r} className="td-tag">{r}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="td-value">None</span>
+                  )}
                 </div>
                 <div className="td-field">
                   <span className="td-label">Position List</span>
-                  <span className="td-value">{team.position_list || "None"}</span>
+                  {positionTags.length > 0 ? (
+                    <div className="td-tag-row">
+                      {positionTags.map((p) => (
+                        <span key={p} className="td-tag td-tag-outline">{p}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="td-value">None</span>
+                  )}
                 </div>
                 <div className="td-field">
                   <span className="td-label">Layout Set</span>
@@ -120,13 +167,7 @@ const TeamDetail = () => {
                 </div>
                 <div className="td-field">
                   <span className="td-label">Working Time Calendar</span>
-                  <span className="td-value td-accent">
-                    {team.working_time_calendar || "None"}
-                  </span>
-                </div>
-                <div className="td-field td-field-full">
-                  <span className="td-label">Description</span>
-                  <span className="td-value">{team.description || "None"}</span>
+                  <span className="td-value">{team.working_time_calendar || "None"}</span>
                 </div>
               </div>
             </div>
@@ -134,15 +175,17 @@ const TeamDetail = () => {
             {/* Users card */}
             <div className="td-card">
               <div className="td-card-header">
-                <h3 className="td-section-title">Users</h3>
-                <button className="td-card-more">
-                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" strokeWidth={2}>
-                    <circle cx="5"  cy="12" r="1.5" fill="currentColor" />
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                    <circle cx="19" cy="12" r="1.5" fill="currentColor" />
-                  </svg>
-                </button>
+                <h3 className="td-section-title">Users ({users.length})</h3>
+                {canManage && (
+                  <button className="td-card-more">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor" strokeWidth={2}>
+                      <circle cx="5"  cy="12" r="1.5" fill="currentColor" />
+                      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                      <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+                    </svg>
+                  </button>
+                )}
               </div>
 
               <table className="td-users-table">
@@ -154,7 +197,7 @@ const TeamDetail = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(team.users || []).map((u) => (
+                  {users.map((u) => (
                     <tr
                       key={u.id}
                       className="td-user-row"
@@ -173,15 +216,19 @@ const TeamDetail = () => {
                       </td>
                       <td><span className="td-user-username">{u.username}</span></td>
                       <td>
-                        <button className="td-user-action">
-                          <svg width="12" height="12" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </button>
+                        {u.position
+                          ? <span className="td-position-badge">{u.position}</span>
+                          : <span className="td-value">None</span>}
                       </td>
                     </tr>
                   ))}
+                  {users.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="td-empty-row">
+                        No users in this team yet.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -196,12 +243,15 @@ const TeamDetail = () => {
                 <span className="td-meta-value">{formatDate(team.created_at)}</span>
               </div>
               <div className="td-meta-row">
-                <span className="td-meta-label">Created</span>
-                <span className="td-meta-value">{formatDate(team.created_at)}</span>
+                <span className="td-meta-label">Status</span>
+                <span className="td-status-badge">{team.status || "active"}</span>
               </div>
-              <button className="td-delete-btn" onClick={handleDelete}>
-                Delete Team
-              </button>
+              {/* Delete is admin/HR only */}
+              {canManage && (
+                <button className="td-delete-btn" onClick={handleDelete}>
+                  Delete Team
+                </button>
+              )}
             </div>
           </div>
 

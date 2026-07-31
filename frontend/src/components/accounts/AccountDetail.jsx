@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getAccounts } from "../../api/accounts";
+import { getAccounts, updateAccount } from "../../api/accounts";
+import { usePermissions } from "../../hooks/usePermissions";
+import EditAccountModal from "./EditAccountModal";
 import "../../styles/account-detail.css";
 
 const TYPE_META = {
@@ -11,11 +13,23 @@ const TYPE_META = {
   Prospect: { color: "#7c3aed", bg: "#f3e8ff" },
 };
 
+const EMPTY_FORM = {
+  name: "", website: "", industry: "", email: "", phone: "", type: "Customer",
+  assigned_user: "", description: "",
+};
+
 const AccountDetail = () => {
   const { id }     = useParams();
   const navigate   = useNavigate();
   const [account, setAccount] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { canManage } = usePermissions();
+
+  // ── Edit modal state ──
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [form, setForm]                   = useState(EMPTY_FORM);
+  const [formErrors, setFormErrors]       = useState({});
+  const [saving, setSaving]               = useState(false);
 
   useEffect(() => {
     const fetchAccount = async () => {
@@ -31,6 +45,51 @@ const AccountDetail = () => {
     };
     fetchAccount();
   }, [id]);
+
+  const handleOpenEdit = () => {
+    if (!account) return;
+    setForm({
+      name:          account.name || "",
+      website:       account.website || "",
+      industry:      account.industry || "",
+      email:         account.email || "",
+      phone:         account.phone || "",
+      type:          account.type || "Customer",
+      assigned_user: account.assigned_user || "",
+      description:   account.description || "",
+    });
+    setFormErrors({});
+    setShowEditModal(true);
+  };
+
+  const handleCloseEdit = () => {
+    setShowEditModal(false);
+    setFormErrors({});
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const handleSaveEdit = async () => {
+    const errs = {};
+    if (!form.name.trim()) errs.name = "Account name is required";
+    if (!form.type)        errs.type = "Please select a type";
+    if (Object.keys(errs).length > 0) { setFormErrors(errs); return; }
+
+    try {
+      setSaving(true);
+      const res = await updateAccount(id, form);
+      setAccount(res.data);
+      setShowEditModal(false);
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed to update account");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -54,9 +113,6 @@ const AccountDetail = () => {
 
   const meta = TYPE_META[account.type] || TYPE_META.Customer;
 
-  const formatAddress = (...parts) =>
-    parts.filter(Boolean).join(", ") || "None";
-
   return (
     <div className="ad-page">
       <div className="ad-scroll">
@@ -71,7 +127,11 @@ const AccountDetail = () => {
             <span className="ad-breadcrumb-sep">›</span>
             <span className="ad-breadcrumb-current">{account.name}</span>
           </div>
-          <button className="ad-edit-btn">Edit</button>
+          {canManage && (
+            <button className="ad-edit-btn" onClick={handleOpenEdit}>
+              Edit
+            </button>
+          )}
         </div>
 
         <div className="ad-content">
@@ -105,30 +165,6 @@ const AccountDetail = () => {
                   <span className="ad-label">Phone</span>
                   <span className="ad-value">{account.phone || "None"}</span>
                 </div>
-                <div className="ad-field">
-                  <span className="ad-label">Billing Address</span>
-                  <span className="ad-value">
-                    {formatAddress(
-                      account.billing_street,
-                      account.billing_city,
-                      account.billing_state,
-                      account.billing_postal,
-                      account.billing_country
-                    )}
-                  </span>
-                </div>
-                <div className="ad-field">
-                  <span className="ad-label">Shipping Address</span>
-                  <span className="ad-value">
-                    {formatAddress(
-                      account.shipping_street,
-                      account.shipping_city,
-                      account.shipping_state,
-                      account.shipping_postal,
-                      account.shipping_country
-                    )}
-                  </span>
-                </div>
               </div>
             </div>
 
@@ -145,6 +181,12 @@ const AccountDetail = () => {
                 <div className="ad-field">
                   <span className="ad-label">Industry</span>
                   <span className="ad-value">{account.industry || "None"}</span>
+                </div>
+                <div className="ad-field">
+                  <span className="ad-label">Mobile App Credentials</span>
+                  <span className="ad-value" style={{ fontFamily: "monospace", fontWeight: 600 }}>
+                    {account.mobile_app_credentials || "None"}
+                  </span>
                 </div>
                 <div className="ad-field ad-field-full">
                   <span className="ad-label">Description</span>
@@ -223,6 +265,17 @@ const AccountDetail = () => {
 
         </div>
       </div>
+
+      {showEditModal && (
+        <EditAccountModal
+          form={form}
+          formErrors={formErrors}
+          saving={saving}
+          onChange={handleFormChange}
+          onSave={handleSaveEdit}
+          onClose={handleCloseEdit}
+        />
+      )}
     </div>
   );
 };

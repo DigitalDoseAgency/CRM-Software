@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router-dom";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const CallsToolbar = ({ search, onSearch }) => {
   const navigate = useNavigate();
+  const { canManage } = usePermissions();
 
   return (
     <div className="calls-toolbar">
@@ -24,13 +26,15 @@ const CallsToolbar = ({ search, onSearch }) => {
           )}
         </div>
       </div>
-      <button className="create-call-btn" onClick={() => navigate("/calls/create")}>
-        <svg width="13" height="13" fill="none" viewBox="0 0 24 24"
-          stroke="currentColor" strokeWidth={2.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        Log Call
-      </button>
+      {canManage && (
+        <button className="create-call-btn" onClick={() => navigate("/calls/create")}>
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Log Call
+        </button>
+      )}
     </div>
   );
 };

@@ -4,8 +4,15 @@ import { getPayrollData } from '../api/payroll';
 import PayrollToolbar from '../components/payroll/PayrollToolbar';
 import '../styles/payroll.css';
 
+const CAN_MANAGE_ROLES = ["admin", "hr", "superadmin"];
+
+const getCurrentRole = () =>
+  (localStorage.getItem("role") || sessionStorage.getItem("role") || "").toLowerCase();
+
 const PayrollPage = () => {
   const navigate = useNavigate();
+  const canManage = CAN_MANAGE_ROLES.includes(getCurrentRole());
+
   const [payroll, setPayroll] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ department: '', employee_id: '' });
@@ -13,6 +20,9 @@ const PayrollPage = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      // Non-admin/hr filters are ignored server-side anyway (backend
+      // always scopes them to their own records), but there's no reason
+      // to even show those controls to them - see the toolbar gating below.
       const data = await getPayrollData(filters.department, filters.employee_id, {});
       setPayroll(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -32,9 +42,14 @@ const PayrollPage = () => {
 
   return (
     <div className="emp-page">
-      <div className="crm-card" style={{ marginBottom: '20px' }}>
-        <PayrollToolbar onFilterChange={handleFilterChange} onGenerate={fetchData} />
-      </div>
+      {/* Department/employee filters and "Generate" only make sense for
+          admin/hr, who can see everyone's records - an employee only ever
+          sees their own single record regardless of these filters. */}
+      {canManage && (
+        <div className="crm-card" style={{ marginBottom: '20px' }}>
+          <PayrollToolbar onFilterChange={handleFilterChange} onGenerate={fetchData} />
+        </div>
+      )}
 
       <div className="crm-card">
         <div className="table-responsive">
@@ -78,7 +93,7 @@ const PayrollPage = () => {
                         style={{ color: 'var(--blue)', border: 'none', background: 'none', cursor: 'pointer' }}
                         onClick={() => navigate(`/hr/payroll/${row.id}`)}
                       >
-                        Edit
+                        {canManage ? 'Edit' : 'View'}
                       </button>
                     </td>
                   </tr>

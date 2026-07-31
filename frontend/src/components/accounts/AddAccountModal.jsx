@@ -67,67 +67,6 @@ const AddAccountModal = ({ form, formErrors, saving, onChange, onSave, onClose }
             </div>
           </div>
 
-          {/* Addresses */}
-          <div className="form-section">
-            <div className="form-address-grid">
-
-              {/* Billing */}
-              <div>
-                <p className="form-section-label">Billing Address</p>
-                <div className="form-field">
-                  <label>Street</label>
-                  <input name="billing_street" value={form.billing_street} onChange={onChange} placeholder="Street address" />
-                </div>
-                <div className="form-grid-3" style={{ marginTop: 10 }}>
-                  <div className="form-field">
-                    <label>City</label>
-                    <input name="billing_city" value={form.billing_city} onChange={onChange} placeholder="City" />
-                  </div>
-                  <div className="form-field">
-                    <label>State</label>
-                    <input name="billing_state" value={form.billing_state} onChange={onChange} placeholder="State" />
-                  </div>
-                  <div className="form-field">
-                    <label>Postal</label>
-                    <input name="billing_postal" value={form.billing_postal} onChange={onChange} placeholder="Code" />
-                  </div>
-                </div>
-                <div className="form-field" style={{ marginTop: 10 }}>
-                  <label>Country</label>
-                  <input name="billing_country" value={form.billing_country} onChange={onChange} placeholder="Country" />
-                </div>
-              </div>
-
-              {/* Shipping */}
-              <div>
-                <p className="form-section-label">Shipping Address</p>
-                <div className="form-field">
-                  <label>Street</label>
-                  <input name="shipping_street" value={form.shipping_street} onChange={onChange} placeholder="Street address" />
-                </div>
-                <div className="form-grid-3" style={{ marginTop: 10 }}>
-                  <div className="form-field">
-                    <label>City</label>
-                    <input name="shipping_city" value={form.shipping_city} onChange={onChange} placeholder="City" />
-                  </div>
-                  <div className="form-field">
-                    <label>State</label>
-                    <input name="shipping_state" value={form.shipping_state} onChange={onChange} placeholder="State" />
-                  </div>
-                  <div className="form-field">
-                    <label>Postal</label>
-                    <input name="shipping_postal" value={form.shipping_postal} onChange={onChange} placeholder="Code" />
-                  </div>
-                </div>
-                <div className="form-field" style={{ marginTop: 10 }}>
-                  <label>Country</label>
-                  <input name="shipping_country" value={form.shipping_country} onChange={onChange} placeholder="Country" />
-                </div>
-              </div>
-
-            </div>
-          </div>
-
           {/* Additional */}
           <div className="form-section">
             <p className="form-section-label">Additional</p>

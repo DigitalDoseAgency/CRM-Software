@@ -8,6 +8,7 @@ import {
   updateArticle,
   getOptions,
 } from "../../api/knowledgebase";
+import { getUsers } from "../../api/users";
 import "../../styles/KnowledgeBase.css";
 
 const today = new Date().toISOString().split("T")[0];
@@ -19,6 +20,7 @@ const NewArticle = () => {
 
   const [loading, setLoading] = useState(isEditMode);
   const [saving, setSaving] = useState(false);
+  const [users, setUsers] = useState([]);
   const [options, setOptions] = useState({
     statuses: ["Draft", "In Review", "Published", "Archived"],
     languages: ["Any", "English", "Hindi", "Gujarati", "Spanish"],
@@ -55,23 +57,30 @@ const NewArticle = () => {
   );
 
   useEffect(() => {
-    const loadOptions = async () => {
+    const loadInitialData = async () => {
       try {
-        const data = await getOptions();
+        const [optData, userData] = await Promise.all([
+          getOptions(),
+          getUsers().catch(() => []),
+        ]);
+
         setOptions((prev) => ({
           ...prev,
-          statuses: data?.statuses || prev.statuses,
-          languages: data?.languages || prev.languages,
-          categories: data?.categories || [],
-          portals: data?.portals || [],
-          teams: data?.teams || [],
+          statuses: optData?.statuses || prev.statuses,
+          languages: optData?.languages || prev.languages,
+          categories: optData?.categories || [],
+          portals: optData?.portals || [],
+          teams: optData?.teams || [],
         }));
+
+        const rawUsers = userData?.data || userData || [];
+        setUsers(Array.isArray(rawUsers) ? rawUsers : []);
       } catch (error) {
-        console.error("Failed to load options:", error);
+        console.error("Failed to load options or users:", error);
       }
     };
 
-    loadOptions();
+    loadInitialData();
   }, []);
 
   useEffect(() => {
@@ -91,8 +100,8 @@ const NewArticle = () => {
           categoryId: data?.categories?.[0]?.id ? String(data.categories[0].id) : "",
           portalId: data?.portals?.[0]?.id ? String(data.portals[0].id) : "",
           teamId: data?.teams?.[0]?.id ? String(data.teams[0].id) : "",
-          assignedUserId: data?.assigned_user?.id
-            ? String(data.assigned_user.id)
+          assignedUserId: data?.assigned_user_id
+            ? String(data.assigned_user_id)
             : "",
           publishedDate: data?.publish_date || today,
           expirationDate: data?.expiration_date || "",
@@ -131,9 +140,7 @@ const NewArticle = () => {
         publish_date: form.publishedDate || null,
         expiration_date: form.expirationDate || null,
         content: form.content,
-        assigned_user_id: form.assignedUserId
-          ? Number(form.assignedUserId)
-          : null,
+        assigned_user_id: form.assignedUserId ? String(form.assignedUserId) : null,
         category_ids: form.categoryId ? [Number(form.categoryId)] : [],
         portal_ids: form.portalId ? [Number(form.portalId)] : [],
         team_ids: form.teamId ? [Number(form.teamId)] : [],
@@ -145,7 +152,6 @@ const NewArticle = () => {
         await createArticle(payload);
       }
 
-      alert(`Article ${isEditMode ? "updated" : "saved"} successfully`);
       navigate("/knowledge-base");
     } catch (error) {
       console.error("ERROR:", error.response?.data || error.message);
@@ -156,7 +162,14 @@ const NewArticle = () => {
   };
 
   if (loading) {
-    return <div style={{ padding: 24 }}>Loading...</div>;
+    return (
+      <div className="na-page">
+        <div className="kb-loading">
+          <div className="kb-spinner"></div>
+          <p>Loading article...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -164,7 +177,15 @@ const NewArticle = () => {
       <div className="na-wrapper">
         <div className="na-header">
           <div>
-            <div className="na-breadcrumb">Knowledge Base &gt; New article</div>
+            <div className="na-breadcrumb">
+              <span
+                className="na-breadcrumb-link"
+                onClick={() => navigate("/knowledge-base")}
+              >
+                Knowledge Base
+              </span>
+              {" "}&gt; {isEditMode ? "Edit article" : "New article"}
+            </div>
             <h2 className="na-heading">
               {isEditMode ? "Edit Article" : "Create New Article"}
             </h2>
@@ -269,8 +290,12 @@ const NewArticle = () => {
                 value={form.assignedUserId}
                 onChange={(e) => handleChange("assignedUserId", e.target.value)}
               >
-                <option value="">None</option>
-                <option value="">Connect your users API here</option>
+                <option value="">Select Assigned User</option>
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.fullname || u.username || u.name || `User #${u.id}`}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

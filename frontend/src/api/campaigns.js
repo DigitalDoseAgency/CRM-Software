@@ -1,23 +1,23 @@
-import axios from "axios";
+import api from "./axiosConfig";
 
-const API = "http://localhost:5000/api/campaigns";
+const BASE = "/api/campaigns";
 
 export const getCampaigns = async () => {
-  const res = await axios.get(API);
+  const res = await api.get(`${BASE}/`);
   return res.data;
 };
 
 export const createCampaign = async (data) => {
-  const res = await axios.post(API, data);
+  const res = await api.post(`${BASE}/`, data);
   return res.data;
 };
 
 export const deleteCampaign = async (id) => {
-  const res = await axios.delete(`${API}/${id}`);
+  const res = await api.delete(`${BASE}/${id}`);
   return res.data;
 };
 
 export const updateCampaign = async (id, data) => {
-  const res = await axios.put(`${API}/${id}`, data);
+  const res = await api.put(`${BASE}/${id}`, data);
   return res.data;
 };
