@@ -30,7 +30,7 @@ env:
   PYTHONPATH: '${{ github.workspace }}/backend'
   JWT_SECRET_KEY: 'ci-testing-secret-key-32-chars-long!!'
   SUPABASE_URL: 'https://supabase.co'
-  SUPABASE_KEY: 'placeholder-anon-key-string-for-ci-validation'
+  SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsYWNlaG9sZGVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTgzNjAwMDAsImV4cCI6MjAzMzkyMDAwMH0.placeholder-signature-string-for-ci-testing'
 
 jobs:
   # ==========================================

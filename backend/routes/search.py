@@ -3,14 +3,35 @@ from supabase import create_client
 import os
 from flask_jwt_extended import jwt_required
 
-supabase = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY"))
 search_bp = Blueprint("search_bp", __name__)
+
+_supabase_client = None
+
+def get_supabase_client():
+    global _supabase_client
+    if _supabase_client is None:
+        url = os.getenv("SUPABASE_URL")
+        key = os.getenv("SUPABASE_KEY")
+        if not url or not key:
+            print("[search] Supabase credentials missing")
+            return None
+        try:
+            _supabase_client = create_client(url, key)
+        except Exception as e:
+            print(f"[search] Supabase client init error: {e}")
+            _supabase_client = None
+    return _supabase_client
+
 
 @search_bp.route("/search", methods=["GET"])
 @jwt_required()
 def search_crm():
     query = request.args.get("q", "")
     if not query:
+        return jsonify([]), 200
+
+    supabase = get_supabase_client()
+    if not supabase:
         return jsonify([]), 200
         
     try:

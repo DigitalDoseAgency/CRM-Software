@@ -3,11 +3,25 @@ from supabase import create_client
 import os
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-# Initialize Supabase client
-supabase = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY"))
-
-# Define Blueprint
 emails_bp = Blueprint("emails_bp", __name__)
+
+_supabase_client = None
+
+def get_supabase_client():
+    global _supabase_client
+    if _supabase_client is None:
+        url = os.getenv("SUPABASE_URL")
+        key = os.getenv("SUPABASE_KEY")
+        if not url or not key:
+            print("[emails] Supabase credentials missing")
+            return None
+        try:
+            _supabase_client = create_client(url, key)
+        except Exception as e:
+            print(f"[emails] Supabase client init error: {e}")
+            _supabase_client = None
+    return _supabase_client
+
 
 @emails_bp.route("/send", methods=["POST"])
 @jwt_required()
@@ -15,6 +29,10 @@ def send_email():
     data = request.json
     sender_user_id = get_jwt_identity()
     receiver_email = data.get("receiver")
+    
+    supabase = get_supabase_client()
+    if not supabase:
+        return jsonify({"error": "Supabase service is not configured"}), 500
     
     try:
         # 1. Save to the SENDER'S "Sent" folder
