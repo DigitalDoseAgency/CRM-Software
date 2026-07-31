@@ -83,7 +83,7 @@ const PayrollPage = lazy(() => import("./pages/PayrollPage"));
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
