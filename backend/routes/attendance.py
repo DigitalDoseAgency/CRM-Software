@@ -5,7 +5,10 @@ from flask_jwt_extended import jwt_required
 from models.attendance import Attendance
 from models.user import User
 from extensions import db
-from utils.permissions import get_current_user, get_role, can_view_employee_profile, ADMIN_ROLES
+try:
+    from utils.permissions import get_current_user, get_role, can_view_employee_profile, ADMIN_ROLES
+except ModuleNotFoundError:
+    from backend.utils.permissions import get_current_user, get_role, can_view_employee_profile, ADMIN_ROLES
 
 attendance_bp = Blueprint('attendance_bp', __name__)
 
