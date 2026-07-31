@@ -326,7 +326,7 @@ jobs:
 
       - name: Build Electron Desktop Installer (electron-builder)
         run: |
-          npx electron-builder --win
+          npx electron-builder --win --config.publish=never
 
       - name: Upload Windows Installer Build Artifact
         uses: actions/upload-artifact@v4
