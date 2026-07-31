@@ -12,6 +12,8 @@ from utils.permissions import get_current_user, get_role, can_view_employee_prof
 
 from supabase import create_client, Client
 
+documents_bp = Blueprint('documents_bp', __name__)
+
 BUCKET = "employee_documents"
 _supabase_client = None
 
