@@ -18,6 +18,9 @@
   "build": {
     "appId": "com.digitaldose.crm",
     "productName": "Digital Dose CRM",
+    "publish": {
+      "provider": "github"
+    },
     "directories": {
       "output": "release"
     },
@@ -38,7 +41,8 @@
       "target": [
         "nsis",
         "portable"
-      ]
+      ],
+      "publish": ["never"]
     },
     "nsis": {
       "oneClick": false,
