@@ -128,9 +128,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: react-build
-          path: |
-            frontend/build
-            frontend/dist
+          path: frontend/build
           retention-days: 1
 
   # ==========================================
@@ -244,8 +242,8 @@ jobs:
 
       - name: Integration Check 1 - Validate React Build Asset Integrity
         run: |
-          if [ ! -f "frontend/build/index.html" ] && [ ! -f "frontend/dist/index.html" ]; then
-            echo "FAILED: index.html not found in frontend build directory."
+          if [ ! -f "frontend/dist/index.html" ] && [ ! -f "frontend/build/index.html" ]; then
+            echo "FAILED: index.html not found in frontend build or dist directory."
             exit 1
           fi
           echo "PASSED: React production index.html exists."
