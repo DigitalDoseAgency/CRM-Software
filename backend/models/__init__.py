@@ -14,7 +14,7 @@ from .call          import Call
 from .knowledge_base import KnowledgeBaseArticle, KBCategory, KBPortal, KBTeam
 from .designations  import Designation
 from .appreciations  import Appreciation 
-from models.performance import PerformanceObjective 
+from .performance import PerformanceObjective 
 from .job_opening import JobOpening
 from .candidate import Candidate
 
