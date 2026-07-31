@@ -103,7 +103,7 @@ jobs:
       - name: Install Frontend Dependencies
         run: |
           cd frontend
-          npm ci
+          npm install --legacy-peer-deps
 
       - name: Build React Production Bundle
         run: |
@@ -157,7 +157,7 @@ jobs:
 
       - name: Install Root & Electron Dependencies
         run: |
-          npm ci
+          npm install --legacy-peer-deps
 
       - name: Validate Electron Entry Points & Syntax
         run: |
@@ -328,7 +328,7 @@ jobs:
 
       - name: Install Root Node Dependencies
         run: |
-          npm ci
+          npm install --legacy-peer-deps
 
       - name: Build Electron Desktop Installer (electron-builder)
         run: |
