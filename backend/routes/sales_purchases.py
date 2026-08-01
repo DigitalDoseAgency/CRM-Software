@@ -1,6 +1,6 @@
 from datetime import datetime
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, verify_jwt_in_request
 from sqlalchemy import func
 
 from extensions import db
@@ -23,6 +23,9 @@ def _restrict_sales_purchases_to_admin():
     Products, Suppliers, Payments, Warehouses, everything registered on this
     blueprint) is admin/HR only. Runs before every route below, including
     any entities added to this module in future."""
+    if request.method == "OPTIONS":
+        return
+    verify_jwt_in_request()
     actor, actor_id = get_current_user()
     if get_role(actor) not in ADMIN_ROLES:
         return jsonify({"error": "Only admin or HR can access Sales & Purchases"}), 403
