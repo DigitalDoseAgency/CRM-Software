@@ -1,5 +1,6 @@
 const { app, BrowserWindow } = require("electron");
 const path = require("path");
+const fs = require("fs");
 const { spawn } = require("child_process");
 
 let mainWindow = null;
@@ -14,15 +15,31 @@ function getFlaskExecutablePath() {
   return "python";
 }
 
+function loadPackagedEnv() {
+  const configPath = path.join(process.resourcesPath, "config", "production.env.json");
+  if (fs.existsSync(configPath)) {
+    try {
+      const rawData = fs.readFileSync(configPath, "utf8");
+      return JSON.parse(rawData);
+    } catch (err) {
+      console.error(`[main.js] Error reading production env config at ${configPath}:`, err);
+    }
+  } else {
+    console.warn(`[main.js] Production env config not found at: ${configPath}`);
+  }
+  return {};
+}
+
 function startFlaskBackend() {
   const executable = getFlaskExecutablePath();
   const isPackaged = app.isPackaged;
 
   if (isPackaged) {
     console.log(`Starting packaged Flask executable from: ${executable}`);
+    const packagedEnv = loadPackagedEnv();
     pyProc = spawn(executable, [], {
       cwd: path.dirname(executable),
-      env: { ...process.env, PORT: "5000", FLASK_ENV: "production" }
+      env: { ...process.env, ...packagedEnv, PORT: "5000", FLASK_ENV: "production" }
     });
   } else {
     console.log("Starting Flask backend in development mode...");
@@ -65,7 +82,6 @@ function createWindow() {
 
   const buildPath = path.join(__dirname, "..", "frontend", "build", "index.html");
   const distPath = path.join(__dirname, "..", "frontend", "dist", "index.html");
-  const fs = require("fs");
 
   if (fs.existsSync(buildPath)) {
     mainWindow.loadFile(buildPath);

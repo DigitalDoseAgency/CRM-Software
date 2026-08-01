@@ -37,6 +37,10 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "config/production.env.json",
+        "to": "config/production.env.json"
       }
     ],
     "win": {

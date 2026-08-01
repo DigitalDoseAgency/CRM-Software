@@ -19,3 +19,6 @@ Thumbs.db
 
 # React build
 frontend/build/.env
+
+# Environment configuration secrets
+config/*.env.json
