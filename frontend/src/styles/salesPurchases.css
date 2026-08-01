@@ -54,7 +54,6 @@
   margin-top: 8px;
   border-top: 1px solid #f1d0cb;
   padding-top: 14px;
-  overflow-x: auto;
 }
 
 .sp-line-items-head {
@@ -79,6 +78,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 620px;
+  overflow-x: auto;
 }
 
 .sp-line-row {
