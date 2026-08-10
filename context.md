@@ -5,6 +5,7 @@
 **DigitalDose CRM & HRMS** is an enterprise-grade Customer Relationship Management (CRM) and Human Resource Management System (HRMS) built for agency operations. The application supports multi-role access (Admin, HR, Manager, Standard Users, and External Candidates), providing comprehensive management for sales pipelines, client contacts, workforce attendance, recruitment, payroll, and system administration.
 
 The project is structured as a monorepo consisting of:
+
 - **Flask REST API Backend**: Business logic, ORM database models, authentication, and API endpoints.
 - **React Single Page Application (SPA)**: Modern user interface, dynamic charts, rich-text formatting, and responsive dashboards.
 - **Electron Launcher**: Desktop wrapper enabling cross-platform desktop application deployment.
@@ -14,6 +15,7 @@ The project is structured as a monorepo consisting of:
 ## 2. Technology Stack
 
 ### Frontend
+
 - **Framework**: React 18.2 with React Router v7 (`react-router-dom`)
 - **Data Visualization**: ApexCharts (`apexcharts`, `react-apexcharts`), Recharts
 - **Icons**: Lucide React (`lucide-react`)
@@ -22,6 +24,7 @@ The project is structured as a monorepo consisting of:
 - **Cloud Integrations**: `@supabase/supabase-js`
 
 ### Backend
+
 - **Framework**: Python 3.x with Flask
 - **ORM & Database**: Flask-SQLAlchemy with PostgreSQL (via Supabase) and SQLite local fallback
 - **Authentication**: Flask-JWT-Extended (JWT Token Authentication with 8-hour expiration)
@@ -30,6 +33,7 @@ The project is structured as a monorepo consisting of:
 - **Database Migrations**: Flask-Migrate (Alembic engine)
 
 ### Desktop Packaging
+
 - **Framework**: Electron v40+
 - **Entry Point**: `electron/main.js` with `preload.js` bridge
 
@@ -142,6 +146,7 @@ CRM-Software/
 ## 4. Key Functional Modules
 
 ### A. Customer Relationship Management (CRM)
+
 - **Leads**: Pipeline capture, status transitions (New, Assigned, In Process, Converted, Dead), conversion into Accounts & Contacts.
 - **Accounts & Contacts**: Full client organization profiles, contact person associations, communication history, and assigned account owners.
 - **Opportunities**: Deal pipeline stages, deal valuation, close probability, and linked revenue streams.
@@ -149,6 +154,7 @@ CRM-Software/
 - **Support & Cases**: Service desk ticketing system for logging client issues, tracking priority, status, and resolution timelines.
 
 ### B. HRMS & Workforce Management
+
 - **Employee Directory & Hierarchy**: User management linked with designations, teams, reporting managers, and custom permission profiles.
 - **Attendance & Shift Roster**: Daily check-in/out tracking, automated late flags, shift assignments, and working hours calculation.
 - **Leave & Holiday Management**: Leave request workflow (Paid, Unpaid, Sick, Casual), approval hierarchy, leave balance ledger, and holiday schedules.
@@ -156,16 +162,19 @@ CRM-Software/
 - **Payroll**: Salary structures, base pay, allowance breakdowns, deductions, net salary calculation, and payslip generation.
 
 ### C. Recruitment & Public Job Portal
+
 - **Job Openings**: Internal vacancy creation, requirements listing, and public publishing.
 - **Public Candidate Portal**: Unauthenticated access routes (`/jobs`, `/jobs/:id`, `/apply/:id`) allowing candidates to browse open positions and submit applications.
 - **Applicant Tracking System (ATS)**: Resume attachment handling, candidate stage movement (Applied, Screened, Interviewed, Offered, Hired, Rejected).
 
 ### D. Commerce & Project Management
+
 - **Sales & Procurement**: Catalog management for Products, Quotes, Invoices, Sales Orders, Purchase Orders, and Supplier profiles.
 - **Sales Targets**: Team and individual revenue target setting, progress tracking, and goal achievement metrics.
 - **Projects & Project Tasks**: Project planning, milestone tracking, task assignments, status tracking (To Do, In Progress, Review, Completed), and project document storage.
 
 ### E. System Administration & Customization
+
 - **Working Time Calendars**: Configurable work schedules, shift rules, and weekend definitions.
 - **Activity Stream**: Team streams and global activity audit trails tracking entity creation, status updates, and comments.
 - **UI Customization & Settings**: Admin interface for dynamic system configuration, theme adjustments, and access rules.
@@ -175,12 +184,15 @@ CRM-Software/
 ## 5. Security & Access Control
 
 ### Authentication
+
 - JWT Token-based authentication issued upon successful credentials check via `/api/auth/login`.
 - Tokens are stored client-side and passed via the HTTP `Authorization` header (`Bearer <token>`).
 - Server-enforced token expiration set to 8 hours.
 
 ### Authorization & Roles
+
 The application implements strict Role-Based Access Control (RBAC):
+
 1. **Admin**: Full access across all CRM, HRMS, Administration, and User management modules.
 2. **HR**: Full access to employee profiles, recruitment, leave approvals, attendance, performance, and payroll.
 3. **Manager**: Access to team-assigned leads, opportunities, project tasks, and team member activities.
@@ -188,6 +200,7 @@ The application implements strict Role-Based Access Control (RBAC):
 5. **Public Access**: Explicitly allowed routes (`/jobs`, `/jobs/:id`, `/apply/:id`) bypass authentication to serve prospective candidates.
 
 Client-side route protection is enforced via `PrivateRoute.jsx` with role validation parameters:
+
 ```jsx
 <Route element={<PrivateRoute roles={["admin", "hr"]} />}>
   <Route path="/users/create" element={<CreateUser />} />
@@ -199,44 +212,45 @@ Client-side route protection is enforced via `PrivateRoute.jsx` with role valida
 
 ## 6. API Route Blueprints Matrix
 
-| Prefix | Blueprint | Key Functionality |
-| :--- | :--- | :--- |
-| `/api/auth` | `auth_bp` | Authentication (login, signup, password reset, self profile) |
-| `/api/accounts` | `accounts_bp` | Account management and client organization data |
-| `/api/contacts` | `contacts_bp` | Client contact persons |
-| `/api/leads` | `leads_bp` | Lead capture, status tracking, conversion pipeline |
-| `/api/opportunities` | `opportunities_bp` | Deal tracking, revenue pipeline |
-| `/api/users` | `users_bp` | User accounts, profiles, and permission controls |
-| `/api/teams` | `teams_bp` | Internal team structures and membership |
-| `/api/calls` | `calls_bp` | Call logs, reminders, schedules |
-| `/api/meetings` | `meetings_bp` | Meeting creation, invites, calendar integration |
-| `/api/tasks` | `tasks_bp` | Task management and assignments |
-| `/api/kb` | `kb_bp` | Knowledge Base articles and documentation |
-| `/api/campaigns` | `campaigns_bp` | Marketing campaign tracking |
-| `/api/cases` | `cases_bp` | Client tickets and support cases |
-| `/api/leaves` | `leaves_bp` | Leave requests, balances, approvals |
-| `/api/attendance` | `attendance_bp` | Daily attendance logs, check-ins/outs |
-| `/api/documents` | `documents_bp` | File upload and document repository |
-| `/api/holidays` | `holiday_bp` | Company holiday management |
-| `/api/emails` | `emails_bp` | Email logs and tracking |
-| `/api/designations` | `designations_bp` | Job titles and organization hierarchy |
-| `/api/shifts` | `shifts_bp` | Employee shift rosters and schedules |
-| `/api/appreciations` | `appreciations_bp` | Employee recognition and shout-outs |
-| `/api/performance` | `performance_bp` | Employee performance evaluations |
-| `/api/payroll` | `payroll_bp` | Salary structures, payslips, deductions |
-| `/api/recruitment` | `recruitment_bp` | Job postings, candidates, job applications |
-| `/api/sales` | `sales_purchases_bp` | Products, Quotes, Invoices, Purchase Orders, Suppliers |
-| `/api/projects` | `projects_bp` | Project tracking and milestones |
-| `/api/project-tasks`| `project_tasks_bp` | Project specific tasks |
-| `/api/reports` | `reports_bp` | Reporting engine and data aggregation |
-| `/api/activity` | `activity_bp` | System-wide activity and audit log |
-| `/api/admin` | `admin_bp` | System administration and settings |
+| Prefix               | Blueprint            | Key Functionality                                            |
+| :------------------- | :------------------- | :----------------------------------------------------------- |
+| `/api/auth`          | `auth_bp`            | Authentication (login, signup, password reset, self profile) |
+| `/api/accounts`      | `accounts_bp`        | Account management and client organization data              |
+| `/api/contacts`      | `contacts_bp`        | Client contact persons                                       |
+| `/api/leads`         | `leads_bp`           | Lead capture, status tracking, conversion pipeline           |
+| `/api/opportunities` | `opportunities_bp`   | Deal tracking, revenue pipeline                              |
+| `/api/users`         | `users_bp`           | User accounts, profiles, and permission controls             |
+| `/api/teams`         | `teams_bp`           | Internal team structures and membership                      |
+| `/api/calls`         | `calls_bp`           | Call logs, reminders, schedules                              |
+| `/api/meetings`      | `meetings_bp`        | Meeting creation, invites, calendar integration              |
+| `/api/tasks`         | `tasks_bp`           | Task management and assignments                              |
+| `/api/kb`            | `kb_bp`              | Knowledge Base articles and documentation                    |
+| `/api/campaigns`     | `campaigns_bp`       | Marketing campaign tracking                                  |
+| `/api/cases`         | `cases_bp`           | Client tickets and support cases                             |
+| `/api/leaves`        | `leaves_bp`          | Leave requests, balances, approvals                          |
+| `/api/attendance`    | `attendance_bp`      | Daily attendance logs, check-ins/outs                        |
+| `/api/documents`     | `documents_bp`       | File upload and document repository                          |
+| `/api/holidays`      | `holiday_bp`         | Company holiday management                                   |
+| `/api/emails`        | `emails_bp`          | Email logs and tracking                                      |
+| `/api/designations`  | `designations_bp`    | Job titles and organization hierarchy                        |
+| `/api/shifts`        | `shifts_bp`          | Employee shift rosters and schedules                         |
+| `/api/appreciations` | `appreciations_bp`   | Employee recognition and shout-outs                          |
+| `/api/performance`   | `performance_bp`     | Employee performance evaluations                             |
+| `/api/payroll`       | `payroll_bp`         | Salary structures, payslips, deductions                      |
+| `/api/recruitment`   | `recruitment_bp`     | Job postings, candidates, job applications                   |
+| `/api/sales`         | `sales_purchases_bp` | Products, Quotes, Invoices, Purchase Orders, Suppliers       |
+| `/api/projects`      | `projects_bp`        | Project tracking and milestones                              |
+| `/api/project-tasks` | `project_tasks_bp`   | Project specific tasks                                       |
+| `/api/reports`       | `reports_bp`         | Reporting engine and data aggregation                        |
+| `/api/activity`      | `activity_bp`        | System-wide activity and audit log                           |
+| `/api/admin`         | `admin_bp`           | System administration and settings                           |
 
 ---
 
 ## 7. Environment & Setup Instructions
 
 ### Environment Variables (`backend/.env`)
+
 ```env
 DATABASE_URL=postgresql://<user>:<password>@<host>:<port>/<database>
 JWT_SECRET_KEY=<your_jwt_secret_key>
@@ -245,6 +259,7 @@ SUPABASE_KEY=<your-supabase-publishable-key>
 ```
 
 ### Backend Installation & Execution
+
 ```bash
 # Navigate to backend directory
 cd backend
@@ -263,7 +278,10 @@ flask db upgrade
 python app.py
 ```
 
+# venv\Scripts\activate python app.py
+
 ### Frontend Installation & Execution
+
 ```bash
 # Navigate to frontend directory
 cd frontend
@@ -276,6 +294,7 @@ npm start
 ```
 
 ### Desktop Application Execution
+
 ```bash
 # From root repository directory
 npm install

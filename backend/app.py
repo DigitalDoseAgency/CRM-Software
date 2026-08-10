@@ -83,6 +83,9 @@ def create_app():
     jwt.init_app(app)
     migrate.init_app(app, db)
 
+    with app.app_context():
+        db.create_all()
+
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(dashboard_bp, url_prefix="/api")
     app.register_blueprint(tasks_bp, url_prefix="/api")
