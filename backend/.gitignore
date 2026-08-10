@@ -1,0 +1,38 @@
+# Node modules
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Dependency directories
+.pnp/
+.pnp.js
+
+# Misc
+coverage/
+*.tgz
+
+# Lock files when using package managers other than npm
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
